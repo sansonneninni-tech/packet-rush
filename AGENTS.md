@@ -10,3 +10,8 @@ Gioco statico in italiano, senza compilazione. Pubblicato su GitHub Pages dalla 
 
 ## Lezioni interattive
 La mappa, il primo ingresso e Continua chiamano lesson(indice), che introduce la scena quotidiana. start(indice) avvia solo la prova. Non confondere i due punti di ingresso. Prima di pubblicare provare il ritorno da «Rivedi esempio» a metà di un esercizio, il campionamento dei pixel su HTTP e la modalità di riduzione del movimento. Durante la lezione le frecce della tastiera non devono avviare la pista.
+
+## Modalità guidata
+- play.js indica il prossimo gesto. Verificare che ogni evidenziazione apra davvero il passo successivo. Sui cursori, aggiornare la guida durante input senza rimpiazzare l’elemento. Nel laboratorio dei gruppi selezionare .scatter, perché il secondo figlio può essere il titolo.
+- Iniziare senza sigle non spiegate. Tenere le formule nel pannello facoltativo di fine prova. Verificare sempre che in 1280 × 720 sia visibile la reazione al gesto.
+- packetV1 conserva anche la prova in corso. Cambiando la struttura dei dati, aggiornare la versione di resume. Controllare nuova partita e riapertura di una vecchia sessione.

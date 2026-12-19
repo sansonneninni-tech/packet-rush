@@ -1,111 +1,89 @@
 let studying=false,step=0,pausedLab=null
 // Ogni scena descrive un gesto, mostra una conseguenza e introduce un solo concetto.
-const tasks=[
-'Sei il pacchetto giallo. Clicca la pista che impiega al massimo <strong>50 millisecondi</strong>. Somma i tempi se ci sono due tratti.',
-'Premi <strong>Avanza di un passo</strong> più volte. Quando riconosci il giro, cambia strada e avanza fino a Fine.',
-'Apri la casella centrale. Cerca il numero giallo in quattro tentativi, dimezzando l’area ogni volta.',
-'Trascina il cursore a destra fino a 1.024. Scegli un metodo e premi <strong>Cerca</strong>. Hai 12 controlli.',
-'Fai uscire i file nell’ordine giallo. Ogni clic prende un file a sinistra o a destra.',
-'Segui il lavoro in azzurro. Clicca sulla sigla del componente che può svolgerlo.',
-'Parti da A. Clicca un nodo alla volta seguendo le frecce. Arriva a S spendendo al massimo 9 millisecondi.',
-'Tocca due lettere per stendere un cavo. Usa 4 cavi e prova a romperne uno con <strong>Simula i guasti</strong>.',
-'Dividi i 3 arrivi tra A e B. Premi <strong>Invia turno</strong> quattro volte. Devono passare tutti e 12.',
-'Guarda l’indirizzo sotto il pacchetto. Scegli se consegnarlo direttamente o passare dal router.',
-'Clicca il livello che svolge il compito azzurro. Costruisci la pila dal basso verso l’alto.',
-'Tocca le 3 righe sospette della mail. Puoi deselezionarle. Poi premi <strong>Segnala e isola</strong>.',
-'Attiva il filtro in un punto del percorso e prova la linea. Deve ricevere soltanto i 4 clienti.',
-'Tocca il nuovo server per aggiornare la rubrica. Fai scadere la vecchia copia e apri il sito.',
-'Leggi l’azione azzurra. Tocca lo strumento che la realizza per scaricare l’album in sicurezza.',
-'Tocca un componente alla volta per costruire la galleria e salvare una foto tra i preferiti.',
-'Guarda il simbolo nella scheda illuminata. Scegli giorno o notte per ciascuna foto, poi prova il modello.',
-'Trascina un cursore verso i punti a sinistra e l’altro verso quelli a destra. Aggiorna le medie.',
-'Clicca ogni blocco più volte per cambiare gruppo. Tieni unite le lettere uguali. Servono 2 eventi per imparare, 1 per scegliere e 1 per il test.',
-'Tocca i mesi in ordine cronologico. Poi scegli il modello con più risposte corrette in validazione.'
-]
 const stories=[
 [
-['Cosa succede quando invii una foto?','Hai appena fotografato il tramonto. Vuoi mandarlo a Giulia. Rallentiamo quel secondo per vedere cosa fa il telefono.','Invia la foto a Giulia'],
+['Cosa succede quando invii una foto?','Giulia aspetta lo scatto del tramonto. Premi il pulsante giallo per seguirne il viaggio. Se qualcosa si perde, toccherà a te recuperarlo.','Invia la foto a Giulia'],
 ['Dentro la foto ci sono numeri','Ogni puntino dell’immagine si chiama <b>pixel</b>. Tre numeri indicano quanto rosso (R), verde (G) e blu (B) contiene. Sono un esempio di <b>dati</b>, informazioni che il telefono può elaborare.','Dividi i dati in pacchetti'],
-['Come tanti piccoli pacchi','Per viaggiare in rete, i dati del file vengono divisi in parti. Ogni <b>pacchetto</b> porta anche informazioni per raggiungere la destinazione. Qui ne mostriamo solo quattro.','Fai partire i pacchetti'],
-['Dove passano davvero?','Il Wi-Fi usa onde radio per arrivare al <b>router</b>, l’apparecchio che smista i dati. Da lì possono proseguire come impulsi di luce nella fibra fino al <b>server</b>, il computer del servizio di chat.','Consegna la foto'],
-['La foto riappare','Il servizio inoltra i dati. L’app di Giulia li ricompone e mostra la foto. La tua copia è ancora sul tuo telefono.','Confronta due strade'],
-['Più tappe, meno tempo?','Un <b>millisecondo</b> è un millesimo di secondo. Si scrive <b>ms</b>. Guarda i due viaggi rallentati. Sulla seconda strada devi sommare il tempo delle due tappe.','Prova a guidare tu']
+['Dentro un pacchetto','La foto è salvata in un insieme di dati, un <b>file</b>. Per inviarlo il telefono lo divide in parti. Ciascun <b>pacchetto</b> porta anche un indirizzo. Qui ne simuliamo quattro. Tocca uno dei blocchi per aprirlo.','Fai partire i pacchetti'],
+['Dove passano davvero?','Il telefono manda i pacchetti via radio al <b>router</b>, la scatola del Wi-Fi. Da lì possono viaggiare come segnali luminosi in un cavo di vetro sottile, la fibra, fino al <b>server</b>, il computer della chat.','Consegna la foto'],
+['Manca un pacchetto!','Il server ha ricevuto solo tre parti su quattro. Guarda i numeri arrivati e <b>tocca il pacchetto mancante</b> per rispedirlo.','Confronta due strade'],
+['Più tappe, meno tempo?','Un <b>millisecondo</b> è un millesimo di secondo. Si scrive <b>ms</b>. Guarda i due viaggi al rallentatore. Sulla seconda strada devi sommare il tempo delle due tappe.','Prova a guidare tu']
 ],
 [
-['L’esportazione non finisce','Immagina che il programma continui a controllare lo stesso file. Una sequenza di regole da seguire si chiama <b>algoritmo</b>. Cosa succede se una regola ti rimanda sempre indietro?','Esegui le regole'],
-['Sei tornato al punto di partenza','Se lo stato si ripete identico, il giro continua. Qui lo vediamo. La <b>calcolabilità</b> studia quali problemi possiamo risolvere con un algoritmo. Nessun programma sa prevedere per tutti i programmi possibili se si fermeranno.','Interrompi il giro']
+['Il video si è bloccato?','Chiedi al computer di salvare un video. Lui segue una serie di istruzioni, come una ricetta. In questo caso una regola dice sempre “controlla di nuovo”.','Segui la regola'],
+['Di nuovo qui?','Il computer torna allo stesso punto e trova tutto identico. Ripeterà il giro per sempre. Per finire ha bisogno di una regola che lo faccia uscire.','Aiutalo a uscire']
 ],
 [
-['Qual è lo scatto numero 6?','Immagina sette scatti ordinati dal primo all’ultimo. Potresti aprirli uno alla volta. Invece guarda cosa succede partendo dal centro.','Apri il quarto scatto'],
-['Hai escluso quattro foto','Il 6 viene dopo il 4. Ora restano 5, 6 e 7. Ripeti il gesto al centro. Si chiama <b>ricerca binaria</b>, perché ogni volta dividi in due la zona da cercare.','Cerca in 15 scatti']
+['Giulia cerca la foto numero 6','Le foto sono in ordine, dalla 1 alla 7. Puoi cominciare dalla prima, ma c’è una scorciatoia. Prova a guardare quella di mezzo.','Apri la foto centrale'],
+['È la 4. Dove può essere la 6?','Di sicuro dopo la 4. Con un gesto hai escluso quattro foto. Restano 5, 6 e 7. Se riparti dal centro trovi subito la 6.','Prova con gli orari delle foto']
 ],
 [
-['Se raddoppi le foto, quanto aspetti?','Con 8 foto ordinate, aprendole una per volta potresti doverle controllare tutte. Se dimezzi ogni volta la ricerca bastano al massimo 4 controlli.','Raddoppia le foto'],
-['Il lavoro cresce a ritmi diversi','Ora una ricerca passa da 8 a 16 controlli, l’altra da 4 a 5. La <b>O grande</b> descrive come può crescere il lavoro. Scriviamo <b>O(n)</b> per la scansione e <b>O(log n)</b> per i dimezzamenti. Qui n è il numero di foto.','Aumenta ancora le foto']
+['Chi apre meno foto?','Due persone cercano uno scatto conoscendo solo l’ora. Una sfoglia le foto dall’inizio. L’altra parte dal centro e ogni volta esclude metà delle foto rimaste. In questo esempio lo scatto giusto è in fondo.','Passa da 8 a 16 foto'],
+['Quanto lavoro in più?','Guarda quanti scatti aprono. Chi sfoglia dall’inizio passa da 8 a 16. Chi divide a metà passa da 4 a 5. Con lo stesso archivio, il metodo cambia la fatica.','Guarda i due metodi in azione']
 ],
 [
-['La stampante o il tasto Annulla?','Hai inviato tre foto alla stampante. In una <b>coda</b> passa prima la prima arrivata. Pensa invece alle modifiche che hai fatto su una foto. Quale toglie Annulla?','Confronta le uscite'],
-['Stessi file, ordine diverso','Annulla toglie l’ultima modifica. È una <b>pila</b>, come i piatti che prendi dall’alto. Una struttura dati è un modo di organizzare le informazioni che rende certi gesti più semplici.','Organizza le consegne']
+['Quale foto viene stampata prima?','Mandi alla stampante la foto 1, poi la 2 e infine la 3. La stampante serve la prima arrivata. È come la <b>coda</b> alla cassa.','Prova il comando Annulla'],
+['Quale modifica sparisce?','Hai fatto tre modifiche. Annulla toglie la terza, quella appena fatta. È come una <b>pila</b> di piatti. Prendi per primo quello che hai messo per ultimo.','Scegli da quale lato prendere']
 ],
 [
-['Apri un video sul Mac','Immagina l’<b>SSD</b> come un armadio che conserva il video anche a Mac spento. La <b>RAM</b> è il piano di lavoro temporaneo su cui appoggi i fotogrammi che ti servono.','Applica un effetto'],
-['Chi fa i calcoli?','La <b>CPU</b> coordina le operazioni generali. La <b>GPU</b> può fare lo stesso calcolo su moltissimi pixel insieme, per esempio per schiarire la scena.','Entra nel Mac']
+['Dove sta il video?','Anche a Mac spento il video resta sul disco, chiamato <b>SSD</b>. Quando lo apri, il Mac mette le immagini che sta usando in una memoria temporanea, la <b>RAM</b>. Pensa a un armadio e al tavolo da lavoro.','Schiarisci le immagini'],
+['Chi modifica il video?','La <b>CPU</b> è la parte del computer che coordina il lavoro. La <b>GPU</b> può schiarire tanti punti dell’immagine insieme. Sono due modi di lavorare sullo stesso video.','Tocca i pezzi del Mac']
 ],
 [
-['Una mappa per la foto','Le lettere sono incroci, le linee sono strade. In informatica si chiamano <b>nodi</b> e <b>archi</b>. L’insieme è un <b>grafo</b>. Una freccia indica un senso unico.','Segui le frecce'],
-['Somma i tempi, come sulla pista','Tre millisecondi per raggiungere B, altri quattro per raggiungere C. Costo totale 7. Anche se sei arrivato a C, non puoi percorrere la stessa freccia al contrario.','Trova il percorso minimo']
+['Una strada a senso unico','Pensa a tre incroci. Puoi andare da A a B e da B a C. Le frecce ti dicono in che verso puoi muoverti. I numeri dicono quanto dura il viaggio.','Fai il viaggio da A a C'],
+['Tre più quattro fa sette','Per arrivare a C hai impiegato 7 millisecondi. Questa mappa si chiama <b>grafo</b>. Gli incroci sono i nodi. I collegamenti sono gli archi. Se ogni freccia ha un verso, il grafo è orientato.','Trova la strada più veloce']
 ],
 [
-['Quattro studi, un solo centro','In una rete a <b>stella</b> tutti dipendono da un punto centrale. Se salta il cavo di uno studio, quello studio resta isolato.','Rompi un cavo e confronta'],
-['Una strada di riserva','In un <b>anello</b> puoi passare dall’altro lato. Avere un’alternativa si chiama ridondanza. La forma della rete si chiama <b>topologia</b>.','Costruisci la tua rete']
+['Un solo studio collega tutti','Ogni lettera indica uno studio fotografico. B, C e D hanno un solo cavo ciascuno, collegato ad A. Questa forma si chiama <b>stella</b>. Se si rompe il cavo di B, B rimane isolato.','Collegali in cerchio'],
+['C’è un’altra strada','Ora gli studi formano un <b>anello</b>. Il cavo tra A e B è rotto, ma puoi ancora arrivare a B passando per D e C. Ripara il cavo e osserva la differenza.','Costruisci la tua rete']
 ],
 [
-['La fila alla cassa','Tre clienti arrivano insieme. La prima cassa può servirne due per turno. Se vanno tutti lì, uno aspetta anche se l’altra cassa è libera.','Apri la seconda cassa'],
-['Nessuno aspetta','Anche sulle linee di rete c’è un limite ai dati che possono passare. Se ne arrivano troppi si crea una coda. È la <b>congestione</b>.','Distribuisci il traffico']
+['Tre clienti, una cassa','Alla cassa A possono pagare due clienti per volta. Arrivano in tre. Il terzo aspetta. Che cosa cambia se lo sposti alla cassa B?','Sposta il terzo cliente'],
+['La fila è sparita','I pezzetti della foto che viaggiano su Internet si chiamano <b>pacchetti</b>. Come i clienti, aspettano se arrivano tutti sulla stessa linea e non c’è abbastanza posto.','Fai passare i pacchetti']
 ],
 [
-['Stesso palazzo o un’altra via?','Un indirizzo <b>IP</b> indica dove recapitare i dati. In questa rete, la scritta <b>/24</b> significa che i primi tre numeri identificano il quartiere.','Cambia il destinatario'],
-['Qui serve il router','Prima cambiava solo l’ultimo numero. Ora il quartiere è diverso. Il Mac consegna il pacchetto al <b>router</b> perché lo inoltri fuori dalla rete locale.','Consegna quattro pacchetti']
+['Devi consegnare una foto','Ogni dispositivo ha un recapito numerico, chiamato <b>indirizzo IP</b>. Guarda i due indirizzi. I primi tre numeri sono uguali. Qui è come abitare nella stessa via, a numeri civici diversi.','Scegli un’altra via'],
+['Stavolta serve un passaggio','La destinazione è fuori dalla tua rete. Il Mac passa i dati al <b>router</b>, il dispositivo che li inoltra alle altre reti. In questa prova la scritta /24 ti dice di confrontare i primi tre numeri.','Prova quattro consegne']
 ],
 [
-['La videochiamata si blocca','Il cavo è scollegato o è l’app che si è bloccata? Per capire dove cercare, il modello <b>ISO/OSI</b> divide il viaggio in sette compiti, detti livelli.','Separa i sette compiti'],
-['Dal segnale alla videochiamata','Leggi dal basso. I primi livelli spostano i dati. Quelli superiori organizzano lo scambio e li rendono utilizzabili dalle app. Il modello è una guida per ragionare sui guasti.','Ricostruisci i livelli']
+['La videochiamata si ferma','Il cavo è staccato? O l’app non capisce il formato del video? Vedi lo stesso schermo fermo, ma per risolvere il problema devi capire dove si è interrotto il lavoro.','Guarda chi fa cosa'],
+['Sette lavori diversi','Leggi dal basso. Il primo compito riguarda i segnali sul cavo. L’ultimo riguarda il servizio usato dall’app. Questa mappa dei sette compiti si chiama <b>ISO/OSI</b>. Ogni riga è un livello.','Rimetti in ordine i compiti']
 ],
 [
-['Una mail dal tuo studio?','Il messaggio sembra arrivare da chi gestisce il tuo archivio. Dice che perderai le foto. Prima di reagire, guarda bene chi scrive e cosa ti chiede.','Evidenzia i segnali'],
-['Un nome quasi identico','Il mittente imita il servizio, mette fretta e chiede la password. È un tentativo di <b>phishing</b>. Controlla dal sito che conosci e segnala il messaggio.','Esamina una nuova mail']
+['“Stai per perdere le tue foto”','Un messaggio sembra arrivare dal tuo studio. Prima di fare quello che chiede, confronta il nome di chi scrive con <b>studio.example</b>. Vedi una differenza?','Mostra le parti sospette'],
+['Uno zero al posto della o','Qualcuno ha imitato il nome dello studio. Ti mette fretta e chiede la password. È un tentativo di truffa chiamato <b>phishing</b>. Puoi segnalarlo senza aprire il collegamento.','Controlla una nuova mail']
 ],
 [
-['La porta dello studio è bloccata','Immagina 16 finti visitatori che impediscono a 4 clienti di entrare. In un attacco <b>DDoS</b> molte sorgenti sovraccaricano un servizio con traffico.','Sposta il controllo a monte'],
-['Il filtro deve precedere la strettoia','Se la linea è già piena, filtrare solo sul server è troppo tardi. Qui il fornitore riconosce e ferma il traffico ostile prima che imbocchi la linea.','Proteggi lo studio']
+['Troppa gente alla porta','Quattro clienti vogliono entrare nel tuo studio. Sedici finti visitatori bloccano l’ingresso. Controllare le persone dentro la sala non libera la porta.','Controlla prima dell’ingresso'],
+['Ora i clienti passano','Immagina che la porta sia la linea Internet. Il fornitore della connessione può filtrare il traffico prima che arrivi alla linea. Il computer che ospita il sito, il <b>server</b>, è dopo la linea.','Scegli dove filtrare']
 ],
 [
-['Cambi numero, ma hai lo stesso nome','Nel telefono cerchi Giulia per nome. La rubrica trova il numero. Anche per un sito serve passare da un nome, il <b>dominio</b>, a un indirizzo IP.','Cambia server'],
-['La rubrica è aggiornata. E la copia?','Il <b>DNS</b> aiuta a trovare il nuovo indirizzo. Per risparmiare tempo il computer conserva anche una copia temporanea, la <b>cache</b>. Finché è valida può usare il vecchio indirizzo.','Aggiorna il portfolio']
+['Giulia cambia numero','Sul telefono cerchi Giulia per nome e la rubrica trova il numero. Su Internet scrivi il nome del sito, il <b>dominio</b>. Un sistema chiamato <b>DNS</b> ti aiuta a trovare il suo recapito numerico, l’indirizzo IP.','Cambia il recapito del sito'],
+['Il Mac ricorda il vecchio numero','Per fare prima il Mac conserva per un po’ la risposta della rubrica. Questa copia si chiama <b>cache</b>. Quando la copia scade, il Mac può chiedere di nuovo il numero.','Fai riaprire il sito']
 ],
 [
-['Apri l’album privato','Come fai a sapere che stai parlando con il sito giusto? Il browser, l’app con cui navighi, trova il server e apre un collegamento. In questo esempio usa <b>TCP</b> per trasportare i dati in ordine.','Proteggi il collegamento'],
-['Ora puoi chiedere la foto','<b>TLS</b> verifica il certificato del sito e protegge i dati in viaggio. <b>HTTP</b> regola la domanda e la risposta. Quando lo proteggi con TLS si chiama HTTPS.','Scarica l’album']
+['Come arriva l’album a Safari?','Safari è un <b>browser</b>, un’app per navigare. Trova l’indirizzo del sito con la rubrica DNS. In questo esempio usa <b>TCP</b>, un insieme di regole per ricevere i dati in ordine.','Proteggi il collegamento'],
+['Sei collegato al sito giusto?','Il sito presenta un documento digitale, il <b>certificato</b>. Il browser lo verifica e protegge lo scambio con regole chiamate <b>TLS</b>. Ora può chiedere l’album senza che altri lungo la strada leggano la richiesta.','Apri l’album protetto']
 ],
 [
-['Tocchi il cuore su una foto','La parte che vedi è il <b>frontend</b>. HTML mette il pulsante, CSS gli dà forma e colore, JavaScript lo fa reagire al clic.','Salva il preferito'],
-['Chi se lo ricorda domani?','Il <b>backend</b> lavora sul server. Riceve la richiesta secondo regole chiamate API e controlla i permessi. Può usare il linguaggio SQL per leggere il <b>database</b>, l’archivio delle scelte.','Ricostruisci la galleria']
+['Metti un cuore alla foto','Il sito ha una parte che vedi e tocchi, il <b>frontend</b>. HTML mette il pulsante nella pagina. CSS gli dà forma e colore. JavaScript lo fa reagire quando lo premi.','Guarda cosa succede al clic'],
+['Domani lo ritroverai?','Dietro le quinte lavora il <b>backend</b>. Riceve la tua scelta seguendo regole chiamate API. Controlla se puoi salvare la foto e registra la scelta in un archivio chiamato <b>database</b>.','Costruisci la galleria']
 ],
 [
-['Il computer riconosce la notte?','Mostri alla macchina una foto scura con l’etichetta “notte” e una chiara con l’etichetta “giorno”. Imparare da esempi con risposte si chiama <b>apprendimento supervisionato</b>.','Mostra una notte illuminata'],
-['Ha sbagliato. Perché?','Questo modello confronta solo la luminosità. I fari rendono la notte più simile al suo esempio di giorno. Il modello non vede ciò che non abbiamo scelto di misurare.','Addestra il modello']
+['Come riconosci la notte?','Tu puoi guardare la luna. Il nostro piccolo programma conosce solo la quantità di luce. Gli mostriamo due esempi e gli diciamo quale è giorno e quale è notte.','Accendi i fari di notte'],
+['Il programma dice “giorno”','Con i fari accesi la foto assomiglia di più all’esempio chiaro. La regola imparata dal programma si chiama <b>modello</b>. Guarda solo la luce, quindi può sbagliare.','Fagli provare altre luci']
 ],
 [
-['E senza suggerire la risposta?','Ogni punto rappresenta uno scatto. A sinistra trovi quelli scuri, a destra quelli chiari. Mettiamo due riferimenti, chiamati <b>centri</b>.','Raggruppa per vicinanza'],
-['Gruppi senza nomi','Ogni scatto va al centro più vicino. Poi il centro si sposta verso la media del gruppo. È <b>apprendimento non supervisionato</b>. Nessuno ha detto alla macchina cosa siano il giorno e la notte.','Sposta i centri']
+['Ordina le foto senza nomi','Immagina le foto appoggiate su un tavolo, dalle più scure a sinistra alle più chiare a destra. Ogni punto è una foto. I due triangoli indicano dove iniziare due gruppi.','Avvicina le foto ai triangoli'],
+['Come si formano i gruppi?','Ogni foto va con il triangolo più vicino. Poi spostiamo il triangolo al centro delle sue foto. Il computer ha trovato due gruppi senza sapere cosa significhino giorno e notte.','Sposta tu i triangoli']
 ],
 [
-['Un esame con le domande già viste','Se una raffica di scatti finisce sia negli esempi sia nell’esame, la macchina può sembrare bravissima solo perché le immagini sono quasi identiche.','Separa i servizi fotografici'],
-['Studiare, scegliere, verificare','Con il <b>training</b> il modello impara. Con la <b>validazione</b> confronti le versioni. Il <b>test</b> è la verifica finale su immagini nuove. Le foto di uno stesso evento restano insieme.','Dividi il tuo archivio']
+['La stessa foto anche all’esame?','Hai fatto una raffica a un matrimonio. Se il programma si allena su uno scatto e all’esame vede il successivo, potrebbe riconoscere la scena a memoria. Ogni lettera indica un matrimonio diverso.','Tieni insieme gli scatti simili'],
+['Tre usi diversi per le foto','Su due matrimoni il programma <b>impara</b>. Sul terzo confronti le versioni e <b>scegli</b> la migliore. Il quarto resta nascosto per l’<b>esame</b> finale.','Separa le foto dei matrimoni']
 ],
 [
-['Puoi prevedere il mese prossimo?','Per simulare il futuro, usa il mese più vecchio per imparare. Tieni quello successivo per confrontare due versioni. L’ultimo resta chiuso.','Confronta le versioni'],
-['L’ultima busta resta chiusa','Scegli usando la validazione. Solo dopo apri il test per scoprire come va su dati nuovi. Se usassi il test per scegliere, avresti già sbirciato l’esame.','Prova con tre mesi']
+['Come andrà il mese prossimo?','Per fare una prova realistica parti dalle foto più vecchie. Immagina di avere aprile per imparare, maggio per scegliere tra due programmi e giugno per l’esame finale.','Guarda i risultati di maggio'],
+['Quale prenderesti?','A indovina 6 volte su 10. B ne indovina 8. Scegli B prima di guardare giugno. Così le foto di giugno saranno davvero una sorpresa.','Ora prova con altri tre mesi']
 ]
 ]
 function lesson(i,k=0){
@@ -130,6 +108,7 @@ function lesson(i,k=0){
 
  if(i===7&&k===1)arena.querySelector('.netdemo').insertAdjacentHTML('afterend',btn('Ripara il cavo','switchCable(this)','pauseTrip'))
  if(i===17&&k===1)arena.querySelector('.dots').classList.add('separate')
+ enrichStory(i,k)
 
 }
 function sample(){
@@ -157,36 +136,36 @@ function picture(i,k){
  const diagram=(edges,on)=>'<svg class="netdemo" viewBox="0 0 300 190">'+edges.map(([a,b,c,d],j)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+(j===0&&on?'#fb6597':'#4df5ff')+'" stroke-width="4" '+(j===0&&on?'stroke-dasharray="6"':'')+'/>').join('')+[[40,40],[260,40],[260,150],[40,150]].map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="20" fill="#192653" stroke="#90fbff" stroke-width="2"/><text x="'+x+'" y="'+(y+6)+'" fill="white" text-anchor="middle">'+'ABCD'[j]+'</text>').join('')+'</svg>'
  switch(i){
  case 0:
- if(k===0)return phone('Giulia',photo+'<div class="chat">Guarda che tramonto!</div>')+note('Simulazione · La foto resta qui')
- if(k===1)return '<div class="sample"><img src="tramonto.webp" id="snapshot" alt="Scegli un colore della foto"><i id="pin"></i></div><div id="pixel"></div>'+note('Tocca il cielo o il mare per leggere il colore')
+ if(k===0)return phone('Giulia',photo+'<div class="chat">Guarda che tramonto!</div>')+note('È un gioco. Nessuna foto viene inviata.')
+ if(k===1)return '<div class="sample"><img src="tramonto.webp" id="snapshot" alt="Scegli un colore della foto"><i id="pin"></i></div><div id="pixel"></div>'+note('Tocca un punto per misurare il colore')
  if(k===2)return '<div class="file">'+photo+'<div>tramonto.jpg</div></div><div class="fork">↓</div>'+group(...[1,2,3,4].map(pack))+note('Tocca un pacchetto per guardare dentro')+'<div id="parcelInfo"></div>'
  if(k===3)return '<div class="routeDemo">'+[box('Telefono'),box('Router'),box('Server')].join('')+'<div class="wireDemo">'+[1,2,3,4].map(pack).join('')+'</div></div>'+note('Onde radio　→　Fibra ottica')
  if(k===4)return '<div class="twins">'+phone('Tu',photo)+'<strong>→</strong>'+phone('Giulia',photo)+'</div>'+note('Una foto, due copie')
  return '<div class="races"><b>A · Una tappa</b><div><span>40 ms</span></div><b>B · Due tappe</b><div><span>10 ms</span><span>15 ms</span></div></div>'+note('B arriva prima　·　10 + 15 = 25 ms')
  case 1:return '<div class="repeatDemo">'+chain('Apri','Controlla','Ripeti')+(k?'<div class="return">↶ Torna al controllo</div>':'')+'</div>'+note(k?'Stesse regole, stesso risultato':'Un file da esportare')
  case 2:return group(...[1,2,3,4,5,6,7].map(n=>'<div class="tile digit '+(k?n<5?'fade':n===6?'hi':'':'')+'">'+n+'</div>'))+note(k?'Restano 5, 6 e 7. Il centro è 6.':'L’album è già in ordine')
- case 3:return bars(k?16:8,k?5:4)+note((k?16:8)+' foto · controlli nel caso peggiore')
+ case 3:return bars(k?16:8,k?5:4)+note((k?16:8)+' foto · aperture per trovare l’ultima')
  case 4:return note('Stampante · coda')+group(...[1,2,3].map(n=>box(n,k&&n===1)))+note(k?'Esce il file 1':'Il file 1 è arrivato per primo')+'<hr>'+note('Annulla · pila')+group(...[1,2,3].map(n=>box(n,k&&n===3)))+note(k?'Esce il file 3':'Il file 3 è arrivato per ultimo')
- case 5:return '<div class="film '+(k?'light':'')+'">'+photo.repeat(3)+'</div>'+chain(...(k?['CPU','GPU','Effetto']:['SSD','RAM']))+note(k?'Schiarisci ogni fotogramma':'Dal disco al piano di lavoro')
+ case 5:return '<div class="film '+(k?'light':'')+'">'+photo.repeat(3)+'</div>'+chain(...(k?['CPU','GPU','Effetto']:['SSD','RAM']))+note(k?'Schiarisci ogni fotogramma':'Dal disco alla memoria di lavoro')
  case 6:return chain('A','B','C')+note(k?'3 ms + 4 ms = 7 ms':'A → B in 3 ms　·　B → C in 4 ms')+(k?'<div class="travelDot"></div>':'')
  case 7:return diagram(k?[[40,40,260,40],[260,40,260,150],[260,150,40,150],[40,150,40,40]]:[[40,40,260,40],[40,40,260,150],[40,40,40,150]],k)+note(k?'Cavo A–B rotto. Resta A → D → C → B.':'Stella · tutti i cavi passano da A')
  case 8:return note('Cassa A · due posti')+group(box('1',true),box('2',true),k?'':box('3 in attesa'))+note('Cassa B · un posto')+group(box(k?'3':'Libera',k))+note(k?'Tutti serviti':'Una persona in coda')
- case 9:return group(box('192.0.2.7'))+'<div class="fork">↓</div>'+group(box(k?'Passa dal router':'Consegna diretta',true))+'<div class="fork">↓</div>'+group(box(k?'198.51.100.8':'192.0.2.8'))+note(k?'I primi tre numeri sono diversi':'Stesso prefisso · 192.0.2')
- case 10:return k?'<div class="stack">'+['7　Applicazione · servizio','6　Presentazione · formato','5　Sessione · dialogo','4　Trasporto · consegna','3　Rete · percorso','2　Collegamento · rete locale','1　Fisico · segnali'].map((l,j)=>'<div style="--j:'+(6-j)+'">'+l+'</div>').join('')+'</div>':phone('Videochiamata',photo+'<div class="chat">Connessione persa…</div>')
+ case 9:return group(box('192.0.2.7'))+'<div class="fork">↓</div>'+group(box(k?'Passa dal router':'Consegna diretta',true))+'<div class="fork">↓</div>'+group(box(k?'198.51.100.8':'192.0.2.8'))+note(k?'I primi tre numeri cambiano':'Stessi primi numeri · 192.0.2')
+ case 10:return k?'<div class="stack">'+['7　Applicazione · servizio','6　Presentazione · formato','5　Sessione · dialogo','4　Trasporto · dati in ordine','3　Rete · strada','2　Collegamento · vicini','1　Fisico · segnali'].map((l,j)=>'<div style="--j:'+(6-j)+'">'+l+'</div>').join('')+'</div>':phone('Videochiamata',photo+'<div class="chat">Connessione persa…</div>')
  case 11:return '<div class="mail '+(k?'warn':'')+'">Da　amici@<b>studi0</b>.example<hr>Il tuo album scade <b>tra un minuto</b>.<br><br><b>Conferma la password</b> per salvarlo.</div>'+note('Il sito vero è studio.example')
  case 12:return chain(k?'Filtro':'20 arrivi',k?'4 passano':'10 posti',k?'Online':'Blocco')+note(k?'16 fermati prima della linea':'La linea è piena')
  case 13:return note('Rubrica DNS')+chain('studio.example',k?'192.0.2.42':'192.0.2.8')+note('Copia sul Mac')+group(box('192.0.2.8',!k))+note(k?'La copia è ancora vecchia':'Gli indirizzi coincidono')
- case 14:return k?chain('Browser','TLS 🔒','Server')+note('Richiesta → album　·　Risposta → foto'):chain('Nome','DNS','IP')+note('TCP apre la connessione')
- case 15:return '<div class="favorite">'+photo+'<b>'+(k?'♥':'♡')+'</b></div>'+chain(...(k?['API','Backend','Database']:['HTML','CSS','JavaScript']))
- case 16:return k?'<div class="night">☾　✦<br>🚗　☄</div>'+note('Luce 75%　·　Previsione errata “giorno”'):group(box('☾<br>10%<br>Notte'),box('☀<br>80%<br>Giorno',true))+note('Esempi con etichette')
+ case 14:return k?chain('Browser','TLS 🔒','Server')+note('Richiesta → album　·　Risposta → foto'):chain('Nome','DNS','IP')+note('TCP aiuta a ricevere i dati in ordine')
+ case 15:return '<div class="favorite">'+photo+'<b>'+(k?'♥':'♡')+'</b></div>'+chain(...(k?['Richiesta','Controllo','Archivio']:['HTML','CSS','JavaScript']))
+ case 16:return k?'<div class="night">☾　✦<br>🚗　☄</div>'+note('Luce 75%　·　Risposta errata “giorno”'):group(box('☾<br>10%<br>Notte'),box('☀<br>80%<br>Giorno',true))+note('Esempi con etichette')
  case 17:return '<div class="dots">'+[4,10,14,20,24,66,74,78,88,96].map(x=>'<b style="left:'+x+'%;color:'+(k?x<50?'cyan':'hotpink':'white')+'">●</b>').join('')+'<i style="left:'+(k?14:32)+'%">▲</i><i style="left:'+(k?80:60)+'%">▲</i></div>'+note('Scuro　←　Luminosità　→　Chiaro')
- case 18:return group(box('Studio<br>A + B',true),box('Scelta<br>'+(k?'C':'A')),box('Test<br>'+(k?'D':'B')))+note(k?'Ogni evento compare una volta':'A e B appaiono anche nelle prove')
- case 19:return group(box('Aprile<br>Studio'),box('Maggio<br>'+(k?'A 6/10<br>B 8/10':'Scelta'),k),box('Giugno<br>🔒'))+note(k?'B vince in validazione':'Il futuro resta nascosto')
+ case 18:return group(box('Studio<br>A + B',true),box('Scelta<br>'+(k?'C':'A')),box('Esame<br>'+(k?'D':'B')))+note(k?'Ogni matrimonio compare una volta':'A e B appaiono anche nelle prove')
+ case 19:return group(box('Aprile<br>Studio'),box('Maggio<br>'+(k?'A 6/10<br>B 8/10':'Scelta'),k),box('Giugno<br>🔒'))+note(k?'B ha indovinato più volte':'Il futuro resta nascosto')
  }
 }
 function inspectParcel(j){
  arena.querySelectorAll('.parcel').forEach((v,i)=>v.classList.toggle('picked',i===j))
- $('parcelInfo').innerHTML='Destinazione · server della chat<br>Contenuto · parte '+(j+1)+' di 4 del file'
+ $('parcelInfo').innerHTML='Destinazione · computer della chat<br>Contenuto · parte '+(j+1)+' di 4 del file'
 }
 function toggleTrip(el){
  let paused=$('visual').classList.toggle('paused')
@@ -201,9 +180,9 @@ function switchCable(el){
  el.textContent=repaired?'Rompi il cavo A–B':'Ripara il cavo'
  arena.querySelector('.legend').textContent=repaired?'Ora A può raggiungere B direttamente.':'Cavo A–B rotto. Resta A → D → C → B.'
 }
-function pauseLab(){pausedLab={id,s};lesson(id)}
+function pauseLab(){s.independent=false;pausedLab={id,s,solo:state.solo};lesson(id)}
 function resumeLesson(i){
  let prev=pausedLab
- start(i)
+ start(i,prev?.solo||false)
  if(prev?.id===i){s=prev.s;paint()}
 }

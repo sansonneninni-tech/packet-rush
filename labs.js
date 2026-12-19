@@ -3,66 +3,53 @@ const choice=(l,j,on=false)=>btn(l,'act('+j+')',on?'chip active':'chip'),run=(l,
 const path=a=>'<div class="path">'+a.map(v=>'<span>'+v+'</span>').join(' → ')+'</div>',hero='<img alt="Tu" src="hero.svg">'
 const meter=(l,x,max,col='#46efff',label=x)=>'<div class="meter"><span>'+l+'</span><i><b style="width:'+Math.min(100,x/max*100)+'%;background:'+col+'"></b></i><span>'+label+'</span></div>'
 const packets=(n,col='')=>('<i class="packet '+col+'"></i>').repeat(n)
-const range=(min,max,val,method='act')=>'<input aria-label="Regola valore" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+method+'(+this.value)">'
+const range=(min,max,val,method='act')=>'<input aria-label="'+(method==='adjustLight'?'Luce dei fari':method==='center0'?'Triangolo 1':'Triangolo 2')+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+method+'(+this.value)">'
 const mix=a=>{let b=[...a];for(let j=b.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[b[j],b[k]]=[b[k],b[j]]}return b}
-function layout(tag,html){arena.innerHTML='<div class="lab"><img class="mini" src="hero.svg" alt=""><div class="tag">'+tag+'</div>'+html+'<div role="status" id="msg">'+(s.msg||'')+'</div></div>'}
+function layout(tag,html){drawLab(tag,html);guide()}
 function finish(msg){s.msg=msg;paint();win(msg)}
 function initLab(){
  s={k:0,n:0,sel:-1,arr:[],msg:'',target:[3,5,7,9,11,13][Math.floor(Math.random()*6)],lo:1,hi:15,exp:4,queue:[1,2,3,4],turn:0,edges:[],route:[0],sum:0,centers:[38,60],phase:0,sets:Array(6).fill(-1)}
+ setupPlay()
  if(puzzles[w[2]])s.order=mix(puzzles[w[2]].map((_,i)=>i))
  paint()
 }
 const puzzles={
 hardware:[['SSD','Apri il file conservato anche a Mac spento','Disco'],['RAM','Carica i fotogrammi nella memoria di lavoro temporanea','Memoria'],['CPU','Coordina le istruzioni generali del montaggio','Processore'],['GPU','Applica lo stesso effetto a migliaia di pixel in parallelo','Grafica']],
-osi:[['Fisico','Trasmetti segnali sul cavo'],['Collegamento','Consegna una trama nella rete locale'],['Rete','Scegli una strada tra reti usando IP'],['Trasporto','Gestisci consegna affidabile e ordine con TCP'],['Sessione','Gestisci il dialogo tra due applicazioni'],['Presentazione','Rendi leggibile il formato dei dati'],['Applicazione','Offri il servizio richiesto dal browser']],
-https:[['DNS','Trova l’IP di studio.example'],['TCP','Apri il collegamento per questa sessione HTTP/1.1'],['TLS','Verifica il certificato e stabilisci la protezione'],['GET /album','Chiedi la galleria tramite la connessione protetta'],['200 OK','Consegna la pagina trovata al browser']],
-web:[['HTML','Inserisci titolo, foto e pulsante'],['CSS','Disponi le foto in griglia'],['JavaScript','Reagisci al clic sul cuore'],['API','Specifica come chiedere il salvataggio'],['Backend','Verifica sul server che il cliente possa scegliere la foto'],['SQL','Interroga la tabella delle preferenze nel database']]
+osi:[['Fisico','Trasforma i dati in segnali che viaggiano sul cavo'],['Collegamento','Porta i dati dal Mac al dispositivo vicino'],['Rete','Trova la strada da una rete a un’altra'],['Trasporto','Rimetti in ordine i pezzi arrivati'],['Sessione','Mantieni aperta la conversazione tra le app'],['Presentazione','Traduci i dati in un formato che il programma capisce'],['Applicazione','Offri la videochiamata a chi usa l’app']],
+https:[['DNS','Trova l’indirizzo numerico del sito studio.example'],['TCP','Collega il browser al computer che ospita l’album'],['TLS','Controlla il documento digitale del sito e proteggi lo scambio'],['GET /album','Chiedi al sito la pagina delle foto'],['200 OK','Conferma che la pagina è stata trovata']],
+web:[['HTML','Inserisci titolo, foto e pulsante'],['CSS','Disponi le foto in griglia'],['JavaScript','Reagisci al clic sul cuore'],['API','Usa le regole del sito per inviare la scelta'],['Backend','Verifica sul server che il cliente possa scegliere la foto'],['SQL','Scrivi la scelta nell’archivio dei preferiti']]
 }
 const dots=[7,11,15,23,29,68,72,81,84,90]
 function paint(){
  let key=w[2],p=puzzles[key]
+ if(sceneLab(key))return
  if(p){
  let art=''
  if(key==='hardware')art=machine()
  else if(key==='web'&&s.k)art=grid(['◩ Montagna','◩ Mare','◩ Città'].map(t=>'<div class="cell">'+t+(s.k>=3?' ♥':'')+'</div>'),s.k>=2?3:1)
- else if(key==='osi')art='<div style="display:flex;flex-direction:column-reverse;gap:4px">'+p.slice(0,s.k).map(([v],i)=>'<div style="background:hsl('+(180+17*i)+' 55% 32%);border-radius:8px;padding:5px">'+(i+1)+' · '+v+'</div>').join('')+'</div>'
+ else if(key==='osi')art='<div class="osiSteps">'+p.slice(0,s.k).map(([v],i)=>'<span>'+(i+1)+' · '+v+'</span>').join('')+'</div>'
  else art=path(['INIZIO',...p.slice(0,s.k).map(v=>v[0])])
- return layout('FASE '+Math.min(s.k+1,p.length)+' / '+p.length,art+'<h3>'+(p[s.k]?.[1]||'Catena completa')+'</h3>'+(key==='hardware'?'<p>Tocca il componente sulla scheda.</p>':grid(s.order.map(i=>cell(p[i][0],i,i<s.k?'used':'')),p.length>5?3:2)))
+ return layout('FASE '+Math.min(s.k+1,p.length)+' / '+p.length,art+'<h3>'+(p[s.k]?.[1]||'Catena completa')+'</h3>'+(key==='hardware'?'<p>Tocca il componente sulla scheda.</p>':grid(s.order.map(i=>cell(p[i][0]+'<small>'+explainNames[key][i]+'</small>',i,i<s.k?'used':'')),p.length>5?3:2)))
  }
  switch(key){
- case 'loop':
- layout('PASSI · '+s.n,grid(['Avvio','Controllo','Ripeti','Fine'].map((l,i)=>cell((s.k===i?hero:'<b>'+['→',s.sel===1?'↘':'→','↶','⚑'][i]+'</b>')+l,i,s.k===i?'active':'')),4)+'<p>Al controllo '+(s.sel===1?'vai a Fine':'passi da Ripeti e torni al controllo')+'.</p>'+row(choice('Devia verso Fine',4,s.sel===1),run('Avanza di un passo')));break
- case 'search':
- layout('SCATTO '+s.target+'　·　'+s.n+' / 4 APERTURE',grid(Array.from({length:15},(_,i)=>cell(i+1<s.lo||i+1>s.hi?'×':s.arr.includes(i+1)?'📷 '+(i+1):'<b>?</b>',i+1,i+1<s.lo||i+1>s.hi?'used':'')),5)+'<p>Foto da 1 a 15, in ordine crescente. Apri una casella.</p>');break
- case 'growth':
- layout('ARCHIVIO ORDINATO · <span id="count"></span> FOTO',range(2,10,s.exp,'grow')+'<div id="bars"></div><p>Controlli nel caso peggiore. L’ultima riga simula tutte le coppie ordinate, inclusi i confronti con sé stessi.</p>'+row(...['Una alla volta','Dimezza','Tutte le coppie'].map((v,j)=>choice(v,j,s.sel===j)),run('Cerca')));grow(s.exp);break
  case 'queue':
  layout('OBIETTIVO · 1 → 4 → 3 → 2',path(s.queue)+'<p>File rimasti, dal primo arrivato all’ultimo</p>'+row(choice('Coda · prendi a sinistra',0),choice('Pila · prendi a destra',1))+'<h3>Consegnati</h3>'+path(s.arr));break
  case 'graph':case 'build':return graph(key==='build')
- case 'traffic':
- layout('TURNO '+Math.min(s.turn+1,4)+' / 4　·　CONSEGNATI '+s.n+' / 12','<p>In arrivo '+packets(3)+'</p><p>Linea A · può inviarne 2</p><div class="lane">'+packets(s.k)+'</div><p>Linea B · può inviarne 1</p><div class="lane">'+packets(3-s.k,'pink')+'</div>'+'<p>Ripartisci i tre nuovi pacchetti</p>'+row(...[0,1,2,3].map(j=>choice(j+' A / '+(3-j)+' B',j,s.k===j)))+row(run('Invia turno'))+'<p>In coda A '+packets(s.a||0)+'　 B '+packets(s.b||0,'pink')+'</p>');break
  case 'ip':
- layout('POSTA · '+s.k+' / 4','<img width="80" src="hero.svg" alt="Pacchetto"><h3>Destinazione '+(['192.0.2.18','198.51.100.2','192.0.20.7','192.0.2.100'][s.k]||'raggiunta')+'</h3>'+grid([cell('Rete locale<br>192.0.2.0/24',0),cell('Router<br>Altre reti',1)],2));break
+ layout('POSTA · '+s.k+' / 4','<img width="80" src="hero.svg" alt="Pacchetto"><p>Il tuo Mac · 192.0.2.7</p><h3>Destinazione · '+(['192.0.2.18','198.51.100.2','192.0.20.7','192.0.2.100'][s.k]||'raggiunta')+'</h3>'+grid([cell('Consegna diretta<br>Stessa rete',0),cell('Router<br>Fuori dalla rete',1)],2));break
  case 'phish':
- layout('POSTA IN ARRIVO · '+s.arr.length+' / 3 INDIZI','<p>Seleziona le parti sospette del messaggio.</p>'+['Da　supporto@studi0.example','Oggetto　Album di dicembre','Hai solo 5 minuti prima della cancellazione!','Ciao,','Inserisci la tua password dal link allegato.','Il team'].map((v,i)=>btn(v,'act('+i+')','entry '+(s.arr.includes(i)?'active':''))).join('')+row(run('Segnala e isola')));break
+ layout('POSTA IN ARRIVO · '+s.arr.length+' / 3 INDIZI','<p>Il vero studio scrive da studio.example.</p>'+['Da　supporto@studi0.example','Oggetto　Album di dicembre','Hai solo 5 minuti prima della cancellazione!','Ciao,','Inserisci la tua password dal link allegato.','Il team'].map((v,i)=>btn(v,'act('+i+')','entry '+(s.arr.includes(i)?'active':''))).join('')+row(run('Segnala e isola')));break
  case 'ddos':
- layout('SIMULAZIONE · LINEA DA 10 UNITÀ','<p>Clienti '+packets(4)+'</p><p>Traffico ostile già identificato</p>'+packets(16,'pink')+path(['Fornitore','Linea','Server'])+meter('Linea',s.sel===0?4:20,10,s.sel===0?'cyan':'hotpink',(s.sel===0?4:20)+' / 10')+'<p>Dove attivi il filtro simulato?</p>'+row(choice('Dal fornitore',0,s.sel===0),choice('Sul server',1,s.sel===1),run('Prova la linea')));break
+ layout('LINEA · 10 POSTI','<p>Clienti '+packets(4)+'</p><p>Visitatori finti già riconosciuti</p>'+packets(16,'pink')+path(['Fornitore','Linea','Server'])+meter('Linea',s.sel===0?4:20,10,s.sel===0?'cyan':'hotpink',(s.sel===0?4:20)+' / 10')+'<p>Dove attivi il filtro simulato?</p>'+row(choice('Dal fornitore',0,s.sel===0),choice('Sul server',1,s.sel===1),run('Prova la linea')));break
  case 'dns':
- layout('NOME · studio.example',path(['Browser','Cache · '+(s.phase?'vuota':'vecchio IP'),'DNS · 192.0.2.'+(s.k?42:8)])+'<p>Collega il dominio a un server</p>'+grid([cell('Vecchio · 192.0.2.8',0,!s.k?'active':''),cell('Nuovo · 192.0.2.42',1,s.k?'active':'')],2)+row(choice('Fai scadere la cache',2),run('Apri il sito')));break
- case 'learn':
- layout('DATI DI ADDESTRAMENTO','<p>Etichetta il cielo selezionato guardando il simbolo.</p>'+grid(['☾','☀'].map((v,i)=>'<div class="cell '+(s.k===i?'active':'')+'" style="background:'+(i?'#417aa4':'#090936')+'"><b>'+v+'</b>Luce '+(i?80:10)+'% · '+(s.arr[i]||'?')+'</div>'),2)+(s.k<2?row(choice('Giorno',0),choice('Notte',1)):'<h3>Nuova foto · notte con fari, luce 75%</h3>'+row(run('Prova il modello'))));break
+ layout('NOME · studio.example',path(['Mac','Copia · '+(s.phase?'scaduta':'192.0.2.8'),'Rubrica · 192.0.2.'+(s.k?42:8)])+'<p>Quale indirizzo deve dare la rubrica?</p>'+grid([cell('Vecchio · 192.0.2.8',0,!s.k?'active':''),cell('Nuovo · 192.0.2.42',1,s.k?'active':'')],2)+row(choice('Fai scadere la copia',2),run('Apri il sito')));break
  case 'cluster':
- layout('LUMINOSITÀ · DA 0 A 100','<div style="height:84px;position:relative;margin:24px 12px;border-bottom:1px solid #626798">'+dots.map((x,j)=>'<div style="position:absolute;top:'+(j%2)*18+'px;left:'+x+'%;color:'+(Math.abs(x-s.centers[0])<=Math.abs(x-s.centers[1])?'cyan':'hotpink')+'">●</div>').join('')+s.centers.map((x,i)=>'<span style="position:absolute;bottom:2px;left:'+x+'%;color:'+(i?'hotpink':'cyan')+';transform:translateX(-40%)">▲</span>').join('')+'</div>'+s.centers.map((x,i)=>'<p>Centro '+(i+1)+' · '+x+'%</p>'+range(0,100,x,'center'+i)).join('')+row(run('Aggiorna le medie')));break
+ layout('LUMINOSITÀ · DA 0 A 100','<div class="scatter" style="height:84px;position:relative;margin:24px 12px;border-bottom:1px solid #626798">'+dots.map((x,j)=>'<div style="position:absolute;top:'+(j%2)*18+'px;left:'+x+'%;color:'+(Math.abs(x-s.centers[0])<=Math.abs(x-s.centers[1])?'cyan':'hotpink')+'">'+(Math.abs(x-s.centers[0])<=Math.abs(x-s.centers[1])?'●':'◆')+'</div>').join('')+s.centers.map((x,i)=>'<span style="position:absolute;bottom:2px;left:'+x+'%;color:'+(i?'hotpink':'cyan')+';transform:translateX(-40%)">▲</span>').join('')+'</div>'+s.centers.map((x,i)=>'<p>Triangolo '+(i+1)+' · '+x+'%</p>'+range(0,100,x,'center'+i)).join('')+row(run('Centra i triangoli')));break
  case 'split':
- layout('6 BLOCCHI DI FOTO · 4 SERVIZI','<p>Tocca un blocco per spostarlo tra i tre insiemi. Due blocchi con la stessa lettera vengono dallo stesso evento.</p>'+grid(['A₁','B','C₁','A₂','D','C₂'].map((v,i)=>cell('<b>'+v+'</b>'+(['Training','Validazione','Test'][s.sets[i]]||'Da assegnare'),i,['active','pink',''][s.sets[i]])),3)+row(run('Controlla i dati')));break
+ layout('6 BLOCCHI · 4 MATRIMONI','<p>Tocca più volte per cambiare. Stessa lettera, stesso matrimonio.</p>'+grid(['A · foto 1','B','C · foto 1','A · foto 2','D','C · foto 2'].map((v,i)=>cell('<b>'+v+'</b>'+(['Impara','Scegli','Esame'][s.sets[i]]||'Da assegnare'),i,['active','pink',''][s.sets[i]])),3)+row(run('Controlla i dati')));break
  case 'eval':
- layout('MODELLO · PREVISIONE DI DOMANI',s.phase===0?'<p>Disponi i mesi in ordine di utilizzo.</p>'+path(['Training','Validazione','Test'])+row(...['Marzo','Gennaio','Febbraio'].map((m,i)=>choice(m,i,s.arr.includes(i))))+path(s.arr.map(i=>['Marzo','Gennaio','Febbraio'][i])):meter('Modello A',7,10,'cyan','7 / 10')+meter('Modello B',9,10,'hotpink','9 / 10')+'<p>Previsioni corrette in validazione. Blocca il modello migliore prima di aprire il test.</p>'+row(choice('Scegli A',3),choice('Scegli B',4)));break
+ layout('LA PROVA DEI TRE MESI',s.phase===0?'<p>Disponi i mesi in ordine di utilizzo.</p>'+path(['Impara','Scegli','Esame'])+row(...['Marzo','Gennaio','Febbraio'].map((m,i)=>choice(m,i,s.arr.includes(i))))+path(s.arr.map(i=>['Marzo','Gennaio','Febbraio'][i])):meter('Programma A',7,10,'cyan','7 / 10')+meter('Programma B',9,10,'hotpink','9 / 10')+'<p>Quante volte ha indovinato ciascun programma a febbraio? Scegli il migliore.</p>'+row(choice('Scegli A',3),choice('Scegli B',4)));break
  }
-}
-function grow(n){
- s.exp=n;let v=2**n
- $('count').textContent=v
- $('bars').innerHTML=[['O(1)',1],['O(log n)',n+1],['O(n)',v],['O(n²)',v*v]].map(([l,x],i)=>meter(l,Math.log2(x)+1,21,['#ffdb4a','cyan','#9e87ff','hotpink'][i],x.toLocaleString('it'))).join('')+'<small>Scala logaritmica · ogni tacca di crescita raddoppia il lavoro. O(1) vale qui se conosci già la posizione.</small>'
 }
 function center0(n){s.centers[0]=n;updateCenters()}
 function center1(n){s.centers[1]=n;updateCenters()}
@@ -80,7 +67,7 @@ function graph(build){
  let on=build?s.sel===j:s.route.at(-1)===j
  pic+='<g class="vertex" tabindex="0" role="button" aria-label="Nodo '+('ABCS'[j])+'" onclick="act('+j+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();act('+j+')}"><circle cx="'+x+'" cy="'+y+'" r="27" fill="'+(on?'#78369a':'#1e2d55')+'" stroke="'+(on?'#ffdf47':'#79e5ff')+'" stroke-width="3"/><text x="'+x+'" y="'+y+'">'+'ABCS'[j]+'</text></g>'
  })
- layout(build?'CAVI · '+edges.length+' / 4':'TEMPO · '+s.sum+' ms',pic+'</svg>'+(build?'<p>Tocca due nodi per posare o rimuovere un cavo.</p>'+row(run('Simula i guasti')):path(s.route.map(i=>'ABCS'[i]))+'<p>Tocca il prossimo nodo. Ogni numero indica millisecondi.</p>'))
+ layout(build?'CAVI · '+edges.length+' / 4':'TEMPO · '+s.sum+' ms',pic+'</svg>'+(build?'<p>Per togliere un cavo, tocca di nuovo le due lettere che collega.</p>'+row(run('Simula i guasti')):path(s.route.map(i=>'ABCS'[i]))+'<p>I numeri indicano il tempo di viaggio in millisecondi.</p>'))
 }
 function survives(cut){
  let visited=new Set([0])
@@ -92,40 +79,30 @@ function act(j){
  beep(420+j%10*33);s.msg=''
  let p=puzzles[w[2]]
  if(p){
- if(j===s.k){if(++s.k===p.length)return finish('Ogni componente è al suo posto.')}
- else s.msg=j<s.k?'Questo passaggio è già attivo.':p[j][0]+' serve per un altro compito. '+p[j][1]+'.'
+ if(j===s.k){s.msg=p[j][0]+' · '+explainNames[w[2]][j]+'.';if(++s.k===p.length)return finish('Hai completato tutti i passaggi.')}
+ else s.msg=j<s.k?'Questo passaggio è già attivo.':'Hai scelto '+p[j][0]+'. Questo è il suo lavoro → '+explainNames[w[2]][j].toLowerCase()+'. Riprova.'
  return paint()
  }
  switch(w[2]){
  case 'loop':
- if(j===4||j===1){s.sel=s.sel===1?-1:1;break}
+ if(j===4){s.sel=1;s.msg='Hai cambiato la regola. Al controllo il video potrà finire.';break}
  if(j!==99){s.msg='Usa Avanza per eseguire un passo.';break}
  s.n++;s.k=s.k===0?1:s.k===1?s.sel===1?3:2:1
  if(s.k===3)return finish('Hai raggiunto Fine in '+s.n+' passi.')
- if(s.n>2)s.msg='Stai ripetendo gli stessi stati. Cambia la direzione al controllo.';break
- case 'search':
- if(j<s.lo||j>s.hi)return
- s.arr.push(j);s.n++
- if(j===s.target)return finish('Hai trovato lo scatto in '+s.n+' aperture.')
- if(s.n>=4){s.n=0;s.lo=1;s.hi=15;s.arr=[];s.msg='Quattro aperture esaurite. Riprova partendo dal centro.';break}
- if(j<s.target)s.lo=j+1;else s.hi=j-1
- s.msg='Hai aperto '+j+'. Cerca '+(j<s.target?'tra i numeri più alti.':'tra i numeri più bassi.');break
- case 'growth':
- if(j!==99){s.sel=j;break}
- if(s.exp<10)s.msg='Sposta il cursore fino a 1.024.'
- else if(s.sel===1)return finish('Al massimo 11 controlli su 1.024 foto ordinate.')
- else s.msg=['1.024 controlli nel caso peggiore. Puoi scartare metà archivio ogni volta.','','1.048.576 confronti. Confrontare ogni coppia è eccessivo per questa ricerca.'][s.sel]||'Scegli un metodo.';break
+ s.msg=s.n===1?'Il computer controlla se può finire. La regola lo manda a Ripeti.':s.n===2?'Ripeti lo rimanda al controllo.':'È lo stesso punto di prima. Senza cambiare la regola gireresti all’infinito.';break
+ case 'search':return openPhoto(j)
+ case 'growth':return growthAct(j)
  case 'queue':{
  let x=j?s.queue.at(-1):s.queue[0]
  if(x!==[1,4,3,2][s.arr.length])s.msg='Uscirebbe il file '+x+'. Prova dall’altro lato.'
- else s.arr.push(j?s.queue.pop():s.queue.shift())
+ else {s.arr.push(j?s.queue.pop():s.queue.shift());s.msg='Hai preso la foto '+x+(j?' dalla fine, come in una pila.':' dall’inizio, come in una coda.')}
  if(s.arr.length===4)return finish('Hai usato prima una coda e poi una pila.');break}
  case 'graph':{
  let edge=arcs.find(([a,b])=>a===s.route.at(-1)&&b===j)
  if(!edge){s.msg='Non c’è una freccia in quel verso.';break}
- s.route.push(j);s.sum+=edge[2]
+ s.route.push(j);s.sum+=edge[2];s.msg='Hai percorso un tratto da '+edge[2]+' millisecondi. Ne hai ancora '+(9-s.sum)+' a disposizione.'
  if(j===3){if(s.sum<=9)return finish('Arrivato in '+s.sum+' ms con tre tratti.')
- s.msg='Hai impiegato '+s.sum+' ms. Prova un altro percorso da A.';s.route=[0];s.sum=0}break}
+ s.msg='Percorso '+s.route.map(k=>'ABCS'[k]).join(' → ')+' in '+s.sum+' millisecondi. Hai superato il limite di 9. Riparti da A.';s.route=[0];s.sum=0}break}
  case 'build':{
  s.cut=-1
  if(j===99){
@@ -134,71 +111,65 @@ function act(j){
  if(s.cut===-1)return finish('Ho interrotto ciascuno dei quattro cavi a turno. Tutte le sedi restano raggiungibili.')
  s.msg='Se salta il cavo tratteggiato una sede resta isolata. Crea una via alternativa.';break
  }
- if(s.sel===-1){s.sel=j;break}
+ if(s.sel===-1){s.sel=j;s.msg='Hai scelto '+'ABCS'[j]+'. Ora tocca una seconda lettera.';break}
  if(s.sel!==j){
  let k=s.edges.findIndex(e=>e.includes(s.sel)&&e.includes(j))
  if(k>=0)s.edges.splice(k,1)
- else if(s.edges.length===4)s.msg='Cavi esauriti. Tocca gli estremi di uno esistente per rimuoverlo.'
- else s.edges.push([s.sel,j])
+ else if(s.edges.length===4)s.msg='Hai usato tutti i cavi. Per toglierne uno tocca le due lettere che collega.'
+ else {s.edges.push([s.sel,j]);s.msg='Collegamento creato tra '+'ABCS'[s.sel]+' e '+'ABCS'[j]+'.'}
  }
  s.sel=-1;break}
- case 'traffic':{
- if(j!==99){s.k=j;break}
- let a=(s.a||0)+s.k,b=(s.b||0)+3-s.k
- s.n+=Math.min(a,2)+Math.min(b,1);s.a=Math.max(0,a-2);s.b=Math.max(0,b-1);s.turn++
- if(s.n===12)return finish('Tutti consegnati, senza code residue.')
- if(s.turn===4||s.a>2||s.b>2){
- s.msg=(s.a>2||s.b>2?'Memoria piena. Pacchetti persi.':'Tempo scaduto. '+s.n+' consegnati.')+' Riprova riempiendo entrambe le linee.';s.a=s.b=s.n=s.turn=0;s.k=0
- }else s.msg=s.a+s.b?'La coda cresce. Ogni linea ha solo due posti di attesa.':'Ottimo, nessun pacchetto in attesa.';break}
+ case 'traffic':return sendTraffic(j)
  case 'ip':
- if(j===[0,1,1,0][s.k])s.k++;else s.msg='Confronta i primi tre numeri con 192.0.2.'
+ if(j===[0,1,1,0][s.k]){s.k++;s.msg=j?'Il router ha inoltrato il messaggio all’altra rete.':'Il messaggio è arrivato direttamente nella tua rete.';}else s.msg='Confronta un numero alla volta con 192, 0 e 2. Devono essere tutti uguali per la consegna diretta.'
  if(s.k===4)return finish('Quattro indirizzi, quattro consegne corrette.');break
  case 'phish':
- if(j===99){if(s.arr.length===3&&s.arr.every(i=>[0,2,4].includes(i)))return finish('Messaggio isolato. Hai trovato lo zero nel mittente, l’urgenza e la richiesta della password.')
+ if(j===99){if(s.arr.length===3&&s.arr.every(i=>[0,2,4].includes(i)))return finish('Messaggio isolato. Hai riconosciuto il nome falso, la fretta e la richiesta della password.')
  s.msg='Cerca tre segnali precisi. Un saluto generico da solo non basta.'}
- else s.arr=s.arr.includes(j)?s.arr.filter(i=>i!==j):[...s.arr,j];break
+ else {s.arr=s.arr.includes(j)?s.arr.filter(i=>i!==j):[...s.arr,j];s.msg=s.arr.length===3?'Hai scelto tre righe. Verifica la segnalazione.':s.arr.length>3?'Troppi indizi. Tocca una riga per rimuoverla.':'Cerca chi ti scrive, come ti mette fretta e cosa vuole da te.'}break
  case 'ddos':
- if(j!==99)s.sel=j
- else if(s.sel===0)return finish('Il filtro a monte lascia passare le 4 unità dei clienti.')
- else s.msg='La linea si satura prima di arrivare al server. Filtra prima del collo di bottiglia.';break
+ if(j!==99){s.sel=j;s.msg=j?'Il traffico raggiunge la linea prima del filtro.':'Alla linea arrivano solo i quattro clienti.'}
+ else if(s.sel===0)return finish('Il filtro del fornitore lascia passare i 4 clienti.')
+ else s.msg='Tutti e 20 provano a entrare nella linea prima di arrivare al server. Ferma i finti visitatori prima della linea.';break
  case 'dns':
- if(j<2)s.k=j
- else if(j===2)s.phase=1
- else if(s.phase&&s.k)return finish('Il browser trova il nuovo IP e il portfolio si apre.')
- else {s.phase=0;s.msg=s.k?'Il browser usa ancora la copia vecchia. Falla scadere.':'Il DNS indica ancora il vecchio server.'}break
+ if(j<2){s.k=j;s.msg='Hai cambiato la rubrica. Controlla se il Mac conserva ancora la vecchia copia.'}
+ else if(j===2){s.phase=1;s.msg='Ora il Mac deve leggere il numero dalla rubrica.'}
+ else if(s.phase&&s.k)return finish('La rubrica dà il numero giusto. Le foto si aprono.')
+ else {s.phase=0;s.msg=s.k?'Il Mac usa ancora la copia vecchia. Falla scadere.':'La rubrica manda ancora al vecchio computer.'}break
  case 'learn':
- if(j===99)return finish('Il modello prevede giorno perché 75 è vicino a 80. La risposta reale è notte. Hai scoperto un limite del modello!')
+ if(j===99){if(s.brightness>45)return finish('Hai ingannato il computer. La luce è più vicina a 80 che a 10, ma è ancora notte.');s.msg='Per ora ha indovinato. Aumenta la luce dei fari finché cambia idea.';break}
  if(j!==1-s.k)s.msg='Guarda il simbolo. Questa etichetta confonderebbe il modello.'
- else{s.arr.push(j?'Notte':'Giorno');s.k++}break
+ else{s.arr.push(j?'Notte':'Giorno');s.k++;s.msg=j?'Il programma associa poca luce alla notte.':'Ora conosce due esempi. Sperimenta con i fari.'}break
  case 'cluster':{
- if(!s.moved){s.msg='Sposta prima i centri con i cursori.';break}
+ if(!s.moved){s.msg='Muovi le barre sotto il disegno per separare i due gruppi.';break}
  let [a,b]=s.centers,groups=[[],[]]
  dots.forEach(x=>groups[Math.abs(x-a)<=Math.abs(x-b)?0:1].push(x))
- if(groups.some(g=>!g.length)){s.msg='Un gruppo è vuoto. Separa i due centri.';break}
+ if(groups.some(g=>!g.length)){s.msg='Un triangolo non ha foto vicine. Spostalo verso uno dei due gruppi.';break}
  s.centers=groups.map(g=>Math.round(g.reduce((t,x)=>t+x,0)/g.length))
  
  if(groups.every(g=>g.length===5))return finish('Due gruppi con centri a '+s.centers.join('% e ')+'%. Nessuna etichetta fornita.')
  s.msg='I centri si sono spostati. Aggiornali ancora.';break}
  case 'split':
- if(j!==99)s.sets[j]=(s.sets[j]+1)%3
+ if(j!==99){s.sets[j]=(s.sets[j]+1)%3;s.msg=['Queste foto servono a insegnare al programma.','Queste foto servono per scegliere tra due programmi.','Queste foto resteranno nascoste fino alla fine.'][s.sets[j]]}
  else if(s.sets.includes(-1))s.msg='Assegna ogni blocco.'
  else if(s.sets[0]!==s.sets[3]||s.sets[2]!==s.sets[5])s.msg='Hai diviso foto dello stesso evento. Il modello potrebbe riconoscerle e sembrare più bravo.'
- else if([0,1,2].every((v,k)=>[0,1,2,4].filter(i=>s.sets[i]===v).length===[2,1,1][k]))return finish('Nessun servizio compare in due insiemi.')
- else s.msg='Usa 2 eventi per il training, 1 per la validazione e 1 per il test.';break
+ else if([0,1,2].every((v,k)=>[0,1,2,4].filter(i=>s.sets[i]===v).length===[2,1,1][k]))return finish('Ogni matrimonio è stato usato per un solo scopo.')
+ else s.msg='Scegli due matrimoni per imparare, uno per il confronto e uno per l’esame.';break
  case 'eval':
- if(!s.phase){if(j===[1,2,0][s.arr.length])s.arr.push(j);else s.msg='Segui il calendario dal mese più vecchio.';if(s.arr.length===3)s.phase=1}
- else if(j===4)return finish('Modello B bloccato. Sul test di marzo indovina 8 volte su 10, una in meno rispetto alla validazione.')
- else s.msg='Il modello A ha meno risposte corrette in validazione.';break
+ if(!s.phase){if(j===[1,2,0][s.arr.length]){s.arr.push(j);s.msg=['Marzo resta chiuso per l’esame.','Con gennaio i programmi imparano.','Febbraio ci aiuta a scegliere.'][j]}else s.msg='Segui il calendario dal mese più vecchio.';if(s.arr.length===3)s.phase=1}
+ else if(j===4)return finish('Il programma B indovina 8 volte su 10 a marzo, una in meno di febbraio.')
+ else s.msg='A ha indovinato solo 7 volte. B ne ha indovinate 9.';break
  }
  paint()
 }
 function updateCenters(){
  s.moved=true
  let inputs=[...arena.querySelectorAll('input')]
- s.centers.forEach((v,i)=>{inputs[i].previousElementSibling.textContent='Centro '+(i+1)+' · '+v+'%';inputs[i].onchange=()=>{s.msg='';paint()}})
- let plot=arena.querySelector('.lab>div:nth-child(2)')
+ s.centers.forEach((v,i)=>{inputs[i].previousElementSibling.textContent='Triangolo '+(i+1)+' · '+v+'%';inputs[i].setAttribute('aria-label','Triangolo '+(i+1))})
+ let plot=arena.querySelector('.scatter')
  plot.querySelectorAll('span').forEach((el,i)=>el.style.left=s.centers[i]+'%')
- plot.querySelectorAll('div').forEach((el,i)=>el.style.color=Math.abs(dots[i]-s.centers[0])<=Math.abs(dots[i]-s.centers[1])?'cyan':'hotpink')
+ plot.querySelectorAll('div').forEach((el,i)=>{let a=Math.abs(dots[i]-s.centers[0])<=Math.abs(dots[i]-s.centers[1]);el.style.color=a?'cyan':'hotpink';el.textContent=a?'●':'◆'})
+ $('msg').querySelector('span').textContent='Ogni punto segue il triangolo più vicino. I rombi seguono il secondo.';guide();remember()
 }
 function machine(){
  return '<div class="machine"><div class="board3d">'+['SSD','RAM','CPU','GPU'].map((l,i)=>'<button aria-label="'+l+'" class="part part'+i+(i<s.k?' powered':'')+'" onclick="act('+i+')"><span>'+l+'</span></button>').join('')+'</div></div>'
