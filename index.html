@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Rush · Il viaggio dei dati</title>
+<link rel="icon" href="hero.svg">
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+<div class="logo"><img src="hero.svg" alt=""><b>PACKET <span>RUSH</span></b></div>
+<nav><button onclick="map()"><i data-i="map"></i>Mappa</button><button onclick="journal()"><i data-i="notebook-text"></i>Diario</button></nav>
+<div class="xp"><i data-i="zap"></i><b id="xp"></b></div>
+<button id="sound" onclick="sound()" aria-label="Suoni"></button>
+</header>
+<main id="game">
+<div id="sky"></div>
+<canvas id="road" aria-hidden="true"></canvas>
+<section class="goal"><button id="number" onclick="map()"></button><h1 id="title"></h1><p id="subtitle"></p></section>
+<div id="arena"></div>
+<footer id="tools"></footer>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="heading"></h2><button aria-label="Chiudi" onclick="modal.close()"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<script src="icons.js"></script><script src="worlds.js"></script><script src="road.js"></script><script src="game.js"></script><script src="labs.js"></script><script>start(state.id)</script></body></html>
