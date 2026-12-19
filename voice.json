@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Hai appena fotografato il tramonto. Scegli la foto, apri la chat con Giulia e premi «Invia». Come fa quel cielo ad apparire sul suo telefono?",
+    "duration": 10.199
+  },
+  {
+    "text": "Ingrandiamo la foto, finché il sole si scompone in tanti quadratini colorati. Ognuno di questi puntini si chiama pixel. Guardiamone uno da vicino.",
+    "duration": 10.977
+  },
+  {
+    "text": "Per creare il colore di un pixel, lo schermo mescola luce rossa, verde e blu. Per ogni luce, un numero da 0 a 255 dice quanto deve brillare.",
+    "duration": 11.419
+  },
+  {
+    "text": "Immagina otto interruttori elettrici, ognuno con un numero diverso. Ogni interruttore rappresenta un bit, cioè una scelta tra 0, spento, e 1, acceso. Per scrivere il numero 5, accendiamo solo il 4 e l’1.",
+    "duration": 14.634
+  },
+  {
+    "text": "Nella memoria del telefono, la foto è salvata in un file compresso, per occupare meno spazio. Per spedirla, il telefono divide i dati in piccoli pacchetti e aggiunge a ciascuno un indirizzo.",
+    "duration": 13.079
+  },
+  {
+    "text": "I primi metri del viaggio sono senza fili. Il telefono usa le onde radio per mandare i pacchetti al router, la scatola che collega casa tua a Internet.",
+    "duration": 10.455
+  },
+  {
+    "text": "Ora entriamo in un filo di vetro sottilissimo, la fibra ottica. Qui i dati viaggiano sotto forma di segnali luminosi, anche per centinaia di chilometri.",
+    "duration": 11.036
+  },
+  {
+    "text": "La foto fa tappa in un computer del servizio di chat. Si chiama server. È lui che riceve i pacchetti e spedisce la foto al telefono di Giulia.",
+    "duration": 10.779
+  },
+  {
+    "text": "Sul telefono di Giulia arrivano il primo pacchetto, il secondo e il quarto. Manca il terzo. Chi lo ha spedito se ne accorge e lo manda di nuovo.",
+    "duration": 10.361
+  },
+  {
+    "text": "Adesso ci sono tutti. Il telefono di Giulia rimette in ordine i pezzi e ricostruisce la foto. Sul suo schermo, punto per punto, si accende il tuo tramonto.",
+    "duration": 11.406
+  }
+]

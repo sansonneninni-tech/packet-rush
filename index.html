@@ -1,30 +1,50 @@
 <!doctype html>
 <html lang="it">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Packet Rush · Il viaggio dei dati</title>
-<link rel="icon" href="hero.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="story.css">
-<link rel="stylesheet" href="play.css?v=3">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c11">
+<meta name="description" content="Segui una foto dal tuo telefono a quello di Giulia. Un documentario 3D interattivo, raccontato in italiano.">
+<title>Dentro · Il viaggio di una foto</title>
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="lib/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css">
+</head>
 <body>
+<main id="film" data-scene="0">
+<div class="light"></div><div class="haze"></div>
+<div class="stage">
+<div class="orbit"><i></i><i></i><i></i></div>
+<canvas aria-label="Modello tridimensionale della scena. Trascina per ruotare." id="view"></canvas>
+<button id="resetView" class="round" aria-label="Raddrizza il modello" hidden></button>
+</div>
 <header>
-<div class="logo"><img src="hero.svg" alt=""><b>PACKET <span>RUSH</span></b></div>
-<nav><button onclick="map()"><i data-i="map"></i>Mappa</button><button onclick="journal()"><i data-i="notebook-text"></i>Diario</button></nav>
-<div class="xp"><i data-i="zap"></i><b id="xp"></b></div>
-<button id="sound" onclick="sound()" aria-label="Suoni"></button>
+<button id="home" aria-label="Torna all’inizio"><img src="mark.svg" alt="">DENTRO</button>
+<nav>
+<button id="sound" title="Voce narrante"></button>
+<button id="index">Scene</button>
+</nav>
 </header>
-<main id="game">
-<div id="sky"></div>
-<canvas id="road" aria-hidden="true"></canvas>
-<section class="goal"><button id="number" onclick="map()"></button><h1 id="title"></h1><p id="subtitle"></p></section>
-<div id="arena"></div>
-<footer id="tools"></footer>
+<section class="story" aria-live="polite">
+<div class="label" id="section"></div>
+<h1 id="title">Il viaggio di<br><em>una foto</em></h1>
+<p id="caption">Cosa succede tra il momento in cui premi “Invia” e quello in cui la foto arriva a destinazione?</p>
+<div id="actions"></div>
+<div id="tip"></div>
+</section>
+<div id="hint" role="status"></div>
+<footer>
+<div class="railrow">
+<button id="play" class="round" aria-label="Riproduci"></button>
+<span id="seq">01 <small>/ 10</small></span>
+<div id="rail" role="group" aria-label="Posizione nel viaggio"></div>
+<div class="arrows"><button class="round" id="back" aria-label="Scena precedente"></button><button class="round" id="next" aria-label="Scena successiva"></button></div>
+</div>
+</footer>
 </main>
-<dialog id="modal"><div class="bar"><h2 id="heading"></h2><button aria-label="Chiudi" onclick="modal.close()"><i data-i="x"></i></button></div><div id="body"></div></dialog>
-<script src="icons.js"></script><script src="worlds.js"></script><script src="road.js"></script><script src="game.js?v=3"></script><script src="labs.js?v=3"></script><script src="story.js?v=3"></script><script src="play.js?v=4"></script><script>
-try { restore() } catch(error) {
- console.error(error)
- document.getElementById('game').innerHTML='<div class="lab"><h2>Il gioco non si è caricato del tutto</h2><p>Riprova tra qualche secondo.</p><button class="btn" onclick="location.reload()">Ricarica il gioco</button></div>'
-}
-</script></body></html>
+<dialog id="panel" aria-labelledby="heading"><div class="panelHead"><h2 id="heading"></h2><button class="round" id="close" aria-label="Chiudi"></button></div><div id="body"></div></dialog>
+<audio id="voice" preload="auto" playsinline></audio>
+<noscript>Per avviare il documentario, abilita JavaScript nel browser.</noscript>
+<script type="module" src="film.js"></script>
+</body></html>

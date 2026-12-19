@@ -1,0 +1,18 @@
+Il viaggio di una foto
+
+Voce narrante sintetica in italiano, generata in locale con Piper 1.9.2.
+Voce Paola (it_IT-paola-medium), distribuita da rhasspy/piper-voices.
+La scheda della voce indica CC0 per le registrazioni italiane di OHF-Voice.
+Il modello deriva da Hi-Fi TTS, voce 92 di Cori Samuel.
+
+Scheda della voce
+https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD
+Registrazioni di riferimento
+https://github.com/OHF-Voice/voice-datasets
+CC0
+https://creativecommons.org/publicdomain/zero/1.0/deed.it
+Sintetizzatore Piper
+https://github.com/OHF-Voice/piper1-gpl
+
+Questa cartella contiene le tracce audio prodotte per il racconto.
+Il modello vocale e il software di sintesi restano esclusi dal sito.
