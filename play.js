@@ -257,3 +257,10 @@ function computability(){
 function moreTests(){
  popup('Come scegliere le foto per la prova?', '<p>In inglese trovi spesso tre parole. <b>Training</b> vuol dire allenamento. <b>Validazione</b> è il confronto tra i programmi. Il <b>test</b> è l’esame finale.</p><p>Se le foto sono indipendenti puoi mescolarle a caso. Per mantenere la stessa proporzione di giorno e notte in ogni gruppo puoi dividerle per categoria. Si chiama stratificazione.</p><p>Se invece hai molte foto dello stesso evento, tienile insieme. Per fare previsioni future, rispetta le date.</p><p>Puoi anche dividere le foto di allenamento in gruppi e usarne uno diverso a turno per confrontare i programmi. Si chiama validazione incrociata. Conserva sempre un esame finale separato.</p>'+row(btn('Torna al gioco','modal.close()','btn')))
 }
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#inizio'||location.hash==='#foto'){
+  roadOff()
+  pausedLab=null
+  restore()
+ }
+})
