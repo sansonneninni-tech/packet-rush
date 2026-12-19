@@ -7,3 +7,6 @@ Gioco statico in italiano, senza compilazione. Pubblicato su GitHub Pages dalla 
 - Il modello integrato del browser può non supportare l’italiano. Mantenere autoverifica e copia manuale anche quando LanguageModel esiste. Non inviare appunti a servizi esterni automaticamente.
 - Verificare che gli input a cursore restino presenti durante il trascinamento. Aggiornare le etichette durante input e ricostruire il pannello al rilascio.
 - Verificare il sito pubblicato e la mappa roadmap.html. Controllare che la soglia e i tempi della prima gara corrispondano.
+
+## Lezioni interattive
+La mappa, il primo ingresso e Continua chiamano lesson(indice), che introduce la scena quotidiana. start(indice) avvia solo la prova. Non confondere i due punti di ingresso. Prima di pubblicare provare il ritorno da «Rivedi esempio» a metà di un esercizio, il campionamento dei pixel su HTTP e la modalità di riduzione del movimento. Durante la lezione le frecce della tastiera non devono avviare la pista.

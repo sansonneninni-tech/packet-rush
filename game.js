@@ -16,7 +16,7 @@ function popup(t,b){$('heading').textContent=t;$('body').innerHTML=b;if(!modal.o
 function hint(){if(drive)return;popup('Un indizio', '<p>'+w[4]+'</p>'+row(btn('Ho capito','modal.close()','btn')))}
 function map(){
  if(drive)return
- popup('Mappa delle missioni',btn(ic('rocket')+'Corsa libera · Record '+(state.record||0),'sprint()','entry')+'<a class="maptext" target="_blank" rel="noopener" href="roadmap.html">Esplora lo schema del percorso ↗</a><p>'+state.done.length+' / '+worlds.length+' completate</p>'+worlds.map((v,i)=>(v[0]!==worlds[i-1]?.[0]?'<h3>'+v[0]+'</h3>':'')+btn('<span class="tag">'+num(i)+'</span>'+v[1]+ic(state.done.includes(i)?'circle-check':'chevron-right'),'start('+i+')','entry '+(i===id?'active':''))).join(''))
+ popup('Mappa delle missioni',btn(ic('rocket')+'Corsa libera · Record '+(state.record||0),'sprint()','entry')+'<a class="maptext" target="_blank" rel="noopener" href="roadmap.html">Esplora lo schema del percorso ↗</a><p>'+state.done.length+' / '+worlds.length+' completate</p>'+worlds.map((v,i)=>(v[0]!==worlds[i-1]?.[0]?'<h3>'+v[0]+'</h3>':'')+btn('<span class="tag">'+num(i)+'</span>'+v[1]+ic(state.done.includes(i)?'circle-check':'chevron-right'),'lesson('+i+')','entry '+(i===id?'active':''))).join(''))
 }
 function journal(){
  if(drive)return
@@ -43,10 +43,11 @@ async function compare(i){
  }catch{}
 }
 function start(i){
- arcade=null;modal.close();roadOff();id=state.id=i;w=worlds[i];s={};save()
+ pausedLab=null;studying=false;arcade=null;modal.close();roadOff();id=state.id=i;w=worlds[i];s={};save()
  $('title').textContent=w[1];$('subtitle').innerHTML=w[3];$('number').textContent='Missione '+num(i)+'  /  '+w[0]
  $('game').className=i?'labmode':'';arena.innerHTML=''
- let help=btn(ic('lightbulb')+'Indizio','hint()','help')
+ let help=i?btn('Rivedi esempio','pauseLab()','reviewLesson')+btn(ic('lightbulb')+'Indizio','hint()','help'):btn('Rivedi esempio','lesson(0)','help')
+ $('subtitle').innerHTML=tasks[i]
  if(i===0){
  arena.innerHTML=['A','B'].map((l,j)=>btn('<span class="door"></span><small>Percorso '+l+'</small><b>'+ic('timer')+(j?'15 + 20':'60')+' ms</b><em>'+(j?'2 tratti':'1 tratto')+'</em>','go('+j+')','portal '+(j?'right':'left'))).join('')+'<img id="avatar" alt="Il tuo pacchetto" src="hero.svg">'
  tools.innerHTML=btn('<kbd>'+ic('move-left')+'</kbd> Via A','go(0)')+btn('Via B <kbd>'+ic('move-right')+'</kbd>','go(1)')+help;roadOn()
@@ -57,7 +58,7 @@ function start(i){
  window.scrollTo(0,0)
 }
 function go(j){
- if(id||drive||modal.open||s.won)return
+ if(studying||id||drive||modal.open||s.won)return
  beep(300);document.querySelectorAll('.portal')[1-j].style.opacity='.3'
  $('subtitle').textContent='In viaggio sulla pista '+(j?'B':'A')+'…'
  drive={s:j?1:-1,time:performance.now(),done:()=>{
@@ -73,7 +74,7 @@ function win(message){
  save();beep(670);setTimeout(()=>beep(900),130);setTimeout(()=>beep(1200),260)
  let next=worlds.findIndex((v,i)=>i>id&&!state.done.includes(i))
  if(next===-1)next=worlds.findIndex((v,i)=>!state.done.includes(i))
- let label=next===-1?'Mappa':'Continua '+ic('arrow-right'),fn=next===-1?'map()':'start('+next+')'
+ let label=next===-1?'Mappa':'Continua '+ic('arrow-right'),fn=next===-1?'map()':'lesson('+next+')'
  popup(next===-1?'Percorso completato!':'Missione compiuta!', '<div class="tag">'+(fresh?'+100 XP':'GIÀ COMPLETATA')+'</div><p><strong>'+message+'</strong></p><p>'+w[5]+'</p>'+row(btn('Spiegalo tu','explain('+id+')'),btn(label,fn,'btn')))
  tools.innerHTML=btn('Rigioca','start('+id+')')+btn(label,fn,'btn')
  if(!id){document.querySelectorAll('.portal').forEach(e=>e.disabled=true);$('subtitle').textContent='Pacchetto consegnato in 35 ms!'}
