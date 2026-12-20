@@ -1,3 +1,12 @@
+const levels=[
+ ['Fisico','Come attraversa il cavo?','Il video viaggia come segnali elettrici, oppure come luce nella fibra.'],
+ ['Collegamento','Chi lo riceve qui vicino?','Consegna un blocco di dati alla prossima macchina sulla stessa rete.'],
+ ['Rete','Dove deve arrivare?','Usa un indirizzo per instradare i dati verso la rete della sala.'],
+ ['Trasporto','A quale programma va?','Porta i dati al programma giusto. Può anche recuperare i pezzi persi.'],
+ ['Sessione','A che punto siamo?','Gestisce il dialogo tra le due parti, da quando inizia a quando si chiude.'],
+ ['Presentazione','Che formato usiamo?','Fa in modo che le due parti interpretino i dati nello stesso modo.'],
+ ['Applicazione','Che cosa vuoi fare?','Fornisce le regole per chiedere il filmato e riceverlo.']
+]
 export const scenes = [
   {
     name:'La strada più veloce', title:'La strada<br> <em>più veloce</em>', topic:'Quattro studi video',
@@ -68,6 +77,13 @@ export const scenes = [
     action:{options:['Una linea','Due linee'],initial:0,
       hint:'Apri la seconda linea. Quanti restano dopo un secondo?',
       feedback:v=>v?'3 + 3 spediti. Nessuno in attesa.':'3 spediti. Altri 3 aspettano.'}
+  },
+  {
+    name:'I sette livelli della rete',title:'Un video, <em>sette compiti</em>',topic:'Il modello della rete',
+    text:'Prima di arrivare in sala, segui il video da vicino. In basso ci sono i segnali nel cavo. In alto, il programma che chiede il video. Gli altri livelli aiutano a farli comunicare.',
+    detail:'Si chiama modello ISO/OSI. È un modo per dividere la comunicazione in sette compiti. Immagina di spedire il filmato. Parti dall’alto, scendi fino ai segnali, poi sul computer di Giulia risali verso il programma che li usa. I ripiani sono un disegno per ragionarci. Su Internet uno stesso programma può svolgere il lavoro di più livelli.',
+    action:{label:'Livello',min:1,max:7,initial:1,auto:t=>t<.39?1:t<.74?7:4,
+     hint:'Tocca un ripiano o sposta la barra per esplorare i livelli.',feedback:v=>levels[v-1][1]+' '+levels[v-1][2]}
   },
   {
     name:'L’indirizzo della sala', title:'La sala <em>giusta</em>', topic:'L’indirizzo IP',
@@ -456,7 +472,36 @@ export function makeChapter(T,photo,Rounded) {
       display.visible=t<.21||t>.796
     }
   }
-  const builders=[studios,studios,topology,twoStops,twoStops,twoStops,topology,topology,queue,projection]
+  function layers(p) {
+    // Esploso del modello OSI. Il ripiano scelto esce verso chi guarda.
+    p.rotation.set(.16,-.25,0)
+    const stack=levels.map(([name],j)=>{
+      const shelf=group(p,0,(j-3)*.715,0)
+      shelf.userData.choice=j+1
+      box(shelf,carbon,4.24,.54,1.94,.09)
+      box(shelf,ink,4.06,.44,1.975,.05)
+      const edge=box(shelf,blue,4.18,.042,1.922,.019,0,.26,0)
+      const led=disc(shelf,ice,.077,.038,1.83,0,1.003)
+      const map=texture(880,110,c=>{
+        c.font='600 88px Arial';c.fillStyle='#fff'
+        c.fillText((j+1)+'   '+name,12,86,850)
+      })
+      const title=mesh(shelf,new T.PlaneGeometry(3.28,.41),lit(0xffffff,{map,transparent:true}),-.178,0,1.004)
+      batch(shelf,silver,.045,.147,.045,10,(o,k)=>o.position.set(2.122,0,.1-.091*k))
+      return {shelf,title,edge,led}
+    })
+    return (t,v,time)=>{
+      const amount=time?smooth(time,0,.28):1
+      p.rotation.y=-.25+.045*Math.sin(time*.6)
+      stack.forEach(({shelf,title,edge,led},j)=>{
+        const on=j+1===v
+        shelf.position.z=on?.68*amount:0
+        edge.material=led.material=on?gold:blue
+        title.material.color.setHex(on?0xffc28c:0xc2d6e5)
+      })
+    }
+  }
+  const builders=[studios,studios,topology,twoStops,twoStops,twoStops,topology,topology,queue,layers,projection]
   const models=[]
   let previous,choice,origin
   return {root,update(i,t,v=scenes[i].action?.initial,time=0){

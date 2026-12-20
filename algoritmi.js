@@ -29,7 +29,7 @@ export const scenes=[
  {
   name:'Se la foto manca',title:'E se <em>non c’è?</em>',topic:'Quando fermarsi',
   text:'Ora cerca le 20:00. Superi l’ultima foto senza trovarla. E adesso? Puoi fermarti comunque. A ogni giro resta una foto in meno da controllare. Prima o poi finiscono.',
-  detail:'Il ciclo ha due uscite. Hai trovato l’ora giusta oppure hai esaurito le foto. Ma serve anche fare progressi. Se dimentichi di passare alla foto successiva, potresti leggere per sempre la stessa ora. Il fatto che a ogni tentativo rimanga meno lavoro ci garantisce che la ricerca termina.',
+  detail:'Il ciclo ha due uscite. Hai trovato l’ora giusta oppure hai esaurito le foto. Ma serve anche fare progressi. Se dimentichi di passare alla foto successiva, potresti leggere per sempre la stessa ora. La calcolabilità si occupa di una domanda. Esiste un procedimento che dà sempre la risposta corretta e si ferma? Per cercare un orario in un album finito, sì. Ogni volta che avanzi resta una foto in meno. La complessità riguarda un’altra domanda. Quanto lavoro servirà?',
   action:{options:['Avanza','Resta sulla prima'],initial:0,hint:'Prova a restare sulla prima. La ricerca finirà?',
    feedback:v=>v?'Sempre le 18:30. Non finirai mai.':'9 controlli · Nessuna foto delle 20:00.'}
  },

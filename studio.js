@@ -38,7 +38,7 @@ export async function studio(canvas){
   pivot.traverseVisible(o=>{if(o.isMesh&&!o.isSprite)meshes.push(o)})
   for(const hit of ray.intersectObjects(meshes,false)){
    for(let p=hit.object;p;p=p.parent){
-    if(p.userData.bit||Number.isInteger(p.userData.channel))return p.userData
+    if(Number.isInteger(p.userData.choice)||p.userData.bit||Number.isInteger(p.userData.channel))return p.userData
    }
    if(!hit.object.material.transparent)break
   }

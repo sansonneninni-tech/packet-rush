@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Giulia vuole fare un album. Ti chiede tutte le foto in cui si vede il disco del sole. Hai centinaia di scatti. Potresti insegnare al computer a fare una prima selezione?",
+    "duration": 12.102
+  },
+  {
+    "text": "Apri quattro foto di aprile. Su ciascuna scrivi sì oppure no. Queste risposte si chiamano etichette. Quando la macchina impara da esempi con la risposta giusta, parliamo di apprendimento supervisionato.",
+    "duration": 14.784
+  },
+  {
+    "text": "In un altro album nessuno ha scritto sì o no. Il computer può avvicinare le foto dai colori simili. È un esempio di apprendimento non supervisionato. Ha trovato i gruppi, ma cosa significano?",
+    "duration": 14.227
+  },
+  {
+    "text": "Torniamo al lavoro per Giulia. Usi aprile per imparare due regole. A maggio scegli quale funziona meglio. Conservi giugno, il mese più recente, per una prova finale su scatti mai visti.",
+    "duration": 13.994
+  },
+  {
+    "text": "Nella cartella di giugno è finita la copia di una foto di aprile. Se la lasci lì, la macchina rivedrà una foto che conosce. Il risultato potrebbe sembrare migliore di quanto sia davvero.",
+    "duration": 12.614
+  },
+  {
+    "text": "Ad aprile diamo un voto da zero a dieci al punto più luminoso di ogni foto. I no arrivano a quattro. I sì partono da otto. La macchina sceglie la metà, sei.",
+    "duration": 11.672
+  },
+  {
+    "text": "Da aprile ricaviamo allo stesso modo una seconda regola, basata sulla quantità di arancione. Proviamole su maggio. Il colore sbaglia due volte. La luce le indovina tutte. Questa scelta si chiama validazione.",
+    "duration": 16.176
+  },
+  {
+    "text": "Teniamo ferma la regola della luce. Ora apriamo giugno e confrontiamo le previsioni con le tue risposte. Su sei foto, quattro sono giuste e due sbagliate. Questo è il test finale.",
+    "duration": 13.693
+  },
+  {
+    "text": "La macchina ha tenuto una foto del faro. La lampada è luminosa come il sole! E ha scartato il sole dietro la foschia. Una foto in più e una in meno.",
+    "duration": 11.452
+  },
+  {
+    "text": "Per Giulia recuperi il sole nella foschia e togli il faro. Hai insegnato alla macchina una regola, l’hai scelta fra due e l’hai messa alla prova. Ora l’album è pronto.",
+    "duration": 11.104
+  }
+]

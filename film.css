@@ -233,3 +233,24 @@ body:not([data-chapter="foto"]) #film[data-scene="0"] #caption{margin-bottom:22p
  .chapterCard .resumeLink{padding:5px}
  .chapters{gap:9px}
 }
+.growth{margin-bottom:20px}
+.growth h3{margin:8px 0}
+.growth label,.growth section{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:12px}
+.growth section{padding:10px 0;border-top:1px solid #ffffff24}
+.growth input,.cells,.growth small{grid-column:1/-1}
+.growth small{color:#c6c6d1;font-size:14px;line-height:1.45}
+.growth output,.math{color:var(--peach);font-weight:bold;font-variant-numeric:tabular-nums}
+.cells{display:grid;grid-template-columns:repeat(64,1fr);gap:1px}
+.cells i{display:block;width:100%;height:4px;border-radius:2px;background:#90ddfb}
+.growth section:last-of-type i{background:var(--peach)}
+@media(min-width:881px){
+ dialog:has(.chapters){width:min(920px,94%)}
+ .chapters{grid-template-columns:repeat(2,1fr)}
+ .chapterCard{display:flex;flex-direction:column;justify-content:center}
+}
+body[data-chapter="imparare"] #film[data-scene="0"] h1{font-size:clamp(48px,min(5.5vw,9vh),146px)}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ body[data-chapter="imparare"] #film[data-scene="0"] h1{font-size:clamp(32px,5.6vh,56px)}
+}
+body:not([data-chapter="foto"]) #film:is([data-scene="2"],[data-scene="3"]) canvas{cursor:grab}
+body[data-chapter="percorsi"] #film[data-scene="9"] canvas,body[data-chapter="sito"] #film:is([data-scene="6"],[data-scene="8"]) canvas{cursor:pointer}

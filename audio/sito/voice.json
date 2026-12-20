@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Giulia ha pubblicato una galleria con le tue foto. Dal telefono metti un cuore al tramonto. La sera riapri la galleria sul computer. Il cuore è ancora lì. Chi se lo ricorda?",
+    "duration": 13.436
+  },
+  {
+    "text": "Tocchi il collegamento di Giulia. Sul telefono si apre un programma per visitare i siti, il browser. Dall’altra parte c’è un computer che risponde alle sue richieste. Si chiama server.",
+    "duration": 13.403
+  },
+  {
+    "text": "Ma dove mandare la richiesta? Hai un nome, ti serve un indirizzo di rete, detto indirizzo IP. Una specie di rubrica, chiamata DNS, aiuta il browser a trovarlo.",
+    "duration": 12.056
+  },
+  {
+    "text": "Il browser chiede la pagina e il server risponde. Le regole di questo scambio si chiamano HTTP. Con HTTPS il messaggio viaggia cifrato, così chi lo intercetta non può leggerne il contenuto.",
+    "duration": 13.949
+  },
+  {
+    "text": "Nella risposta trovi le istruzioni per costruire la pagina. Qui va un titolo, sotto una foto, poi un pulsante. Il linguaggio che descrive questi pezzi e il loro ordine si chiama HTML.",
+    "duration": 13.113
+  },
+  {
+    "text": "Giulia vuole uno sfondo scuro e la foto più grande. Tiene gli stessi pezzi e cambia solo le regole del loro aspetto. Queste regole si scrivono in un linguaggio chiamato CSS.",
+    "duration": 12.335
+  },
+  {
+    "text": "Tocchi il cuore. Niente. Qui manca il piccolo programma che ascolta il tuo tocco e colora il cuore. È scritto in JavaScript e gira nel browser. Proviamo a rimetterlo in funzione.",
+    "duration": 13.436
+  },
+  {
+    "text": "Per ora il cuore si vede solo qui. Il browser deve dire al server quale foto hai scelto. L’accordo su come fare questa richiesta e cosa aspettarsi in risposta si chiama API.",
+    "duration": 12.091
+  },
+  {
+    "text": "Dietro le quinte, il server ha registrato il numero della foto accanto al tuo profilo. Questa raccolta organizzata di dati si chiama database. Se Giulia apre il suo profilo, trova i suoi preferiti.",
+    "duration": 12.869
+  },
+  {
+    "text": "La sera apri il sito sul computer con lo stesso profilo. Il server ritrova la tua scelta e la comunica al browser. Sullo schermo si accende il cuore, proprio sul tramonto.",
+    "duration": 12.126
+  }
+]

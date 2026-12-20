@@ -1,10 +1,10 @@
-import {studio} from './studio.js'
+import {studio} from './studio.js?v=3'
 import {icons} from './lib/icons.js'
-import {book,number,following,photo,startScene,folder,url,library,remember} from './corso.js'
+import {book,number,following,photo,startScene,folder,url,library,remember} from './corso.js?v=3'
 const $=key=>document.getElementById(key),voice=$('voice'),panel=$('panel'),view=$('view')
-const moduleURL='./'+book.id+'.js'
+const moduleURL='./'+book.id+'.js?v=3'
 const [clips,episode]=await Promise.all([
- fetch(photo?'voice.json':folder+'voice.json').then(r=>r.json()),
+ fetch(photo?'voice.json':folder+'voice.json?v=3').then(r=>r.json()),
  photo?null:import(moduleURL)
 ])
 const count=clips.length,last=count-1
@@ -47,7 +47,7 @@ function mediaUI(){
  if(scene===0)$('caption').textContent=playing?clips[0].text:intro
  if($('begin'))$('begin').innerHTML=(playing?icons.pause:icons.play)+(playing?'Pausa':position>.005?'Riprendi il viaggio':'Inizia il viaggio')
 }
-const audioSrc=clips.map((_,i)=>folder+fmt(i)+'.mp3')
+const audioSrc=clips.map((_,i)=>folder+fmt(i)+'.mp3?v=3')
 // Carica due tracce alla volta, partendo da quella scelta dal lettore.
 const pending=clips.map((_,j)=>(startScene+j)%count)
 async function preload(){
@@ -157,6 +157,7 @@ function setValue(a,v){
   $('level').textContent=v+(a.unit||'')
  }
  $('reaction').textContent=a.feedback(v)
+ if(book.id==='sito'&&scene===6&&$('tip').querySelector('.instruction'))$('tip').querySelector('.instruction').textContent=v?'Il cuore è acceso su questo dispositivo. È già stato salvato?':a.hint
 }
 function installActivity(a){
  if(!a){
@@ -207,7 +208,7 @@ function renderScene(i){
   $('scrollTip').onclick=()=>go(1,false)
  }else{
   $('tip').innerHTML=button('learn',icons['book-open']+'Spiegami meglio','read')
-  $('learn').onclick=()=>show(names[i],'<p>'+explanations[i]+'</p>'+button('resume','Torna alla scena','ghost'))
+  $('learn').onclick=()=>learnMore(i)
   if(!photo&&i!==last)installActivity(lessons[i].action)
   if(photo&&[1,2,5,6].includes(i)){
     $('actions').innerHTML='<div class="control" id="mixer"></div>'
@@ -238,6 +239,7 @@ function renderScene(i){
    if($('allBooks'))$('allBooks').onclick=showChapters
   }
  }
+ if(book.id==='algoritmi'&&i===6)$('learn').innerHTML=icons['book-open']+'Confronta quattro modi di lavorare'
  const instruction=lessons?.[i].action?.hint??(photo?['','Sposta la barra per ingrandire il sole.','Tocca una luce per spegnerla o riaccenderla.','Prova tu. Accendi il 4 e l’1 per ottenere 5.','Trascina per vedere gli strati da vicino.','Allontana il telefono e guarda come si indebolisce il segnale.','Sposta la barra per aprire il rivestimento.','Trascina per guardare dietro le macchine.','',''][i]:'')
  if(instruction)$('tip').insertAdjacentHTML('beforeend','<span class="instruction">'+instruction+'</span>')
  if(changed&&!motion.matches){
@@ -250,8 +252,59 @@ function renderScene(i){
 }
 function show(title,html){
  pause();$('heading').textContent=title;$('body').innerHTML=html;panel.showModal();panel.scrollTop=0
- if($('resume'))$('resume').onclick=()=>panel.close()
+
 }
+function growth(){
+ const block=document.createElement('section')
+ block.className='growth'
+ block.innerHTML='<h3>Raddoppia le foto</h3><p>Quanti controlli servono? Sposta la barra. Per la ricerca, immaginiamo di cercare l’ultima foto in un album ordinato.</p><label>Foto nell’album <output id="quantity">8</output><input type="range" min="2" max="6" value="3" id="amount"></label>'
+ const examples=[
+  ['Apri la foto alla posizione che conosci','O(1)','Un solo accesso, anche quando aggiungi altre foto.'],
+  ['Cerca dimezzando ogni volta','O(log n)','Se raddoppi le foto, qui fai solo un controllo in più.'],
+  ['Cerca dalla prima all’ultima','O(n)','Il doppio delle foto richiede il doppio dei controlli.'],
+  ['Confronta ogni foto con tutte le altre','O(n²)','Per trovare i doppioni controlli ogni coppia una volta. Con il doppio delle foto il lavoro diventa circa quattro volte tanto.']
+ ]
+ examples.forEach(([name,formula,desc],j)=>{
+  block.insertAdjacentHTML('beforeend','<section><b>'+name+'</b><output id="sum'+j+'"></output><div class="cells"></div><small>'+desc+'</small><span class="math" hidden>'+formula+'</span></section>')
+ })
+ block.insertAdjacentHTML('beforeend',button('notation','Mostra le formule','ghost')+'<p id="notationText" hidden>La lettera <b>n</b> conta le foto. La O grande dà un limite a come cresce il lavoro quando le foto diventano tante. Queste formule descrivono il ritmo di crescita. Il numero preciso dei controlli lo vedi sopra. “log” richiama i dimezzamenti, mentre n² si legge “n al quadrato”, cioè n moltiplicato per sé stesso.</p>')
+ $('body').append(block)
+ $('notation').onclick=()=>{
+  const hide=!$('notationText').hidden
+  $('notationText').hidden=hide
+  block.querySelectorAll('.math').forEach(el=>el.hidden=hide)
+  $('notation').textContent=hide?'Mostra le formule':'Nascondi le formule'
+  if(!hide)$('notationText').scrollIntoView({block:'nearest'})
+ }
+ const render=()=>{
+  const j=+$('amount').value,n=2**j
+  $('quantity').textContent=n
+  block.querySelectorAll('.cells').forEach((el,k)=>{
+   const v=[1,j+1,n,n*(n-1)/2][k]
+   $('sum'+k).textContent=v.toLocaleString('it-IT')
+   el.innerHTML='<i></i>'.repeat(v)
+  })
+ }
+ $('amount').oninput=render;render()
+}
+function learnMore(i){
+ let text=explanations[i]
+ const compare=book.id==='algoritmi'&&i===6
+ if(compare)text='Ogni puntino qui sotto rappresenta un controllo. Cambia la quantità di foto e confronta i quattro lavori.'
+ show(names[i],'<p>'+text+'</p>')
+ if(compare)growth()
+ const sources=[]
+ if(book.id==='percorsi'&&i===9)sources.push(['I sette livelli del modello OSI','https://www.cloudflare.com/it-it/learning/ddos/glossary/open-systems-interconnection-model-osi/'])
+ if(book.id==='difesa'){
+  if(i<3)sources.push(['FTC · Come riconoscere una truffa','https://consumer.ftc.gov/articles/how-avoid-scam'])
+  else if(i===3)sources.push(['FTC · Proteggere l’accesso','https://consumer.ftc.gov/articles/use-two-factor-authentication-protect-your-accounts'])
+  else sources.push(['Cloudflare · Proteggere un sito dal sovraccarico','https://www.cloudflare.com/learning/ddos/how-to-prevent-ddos-attacks/'])
+ }
+ for(const [name,href] of sources)$('body').insertAdjacentHTML('beforeend','<p class="aux"><a target="_blank" rel="noopener" href="'+href+'">'+name+' ↗</a></p>')
+ $('body').insertAdjacentHTML('beforeend',button('resume','Torna alla scena','ghost'))
+ $('resume').onclick=()=>panel.close()
+}
+
 function index(){
  show('Le scene del capitolo '+fmt(number),names.map((name,i)=>'<button data-scene="'+i+'" class="routeStep '+(scene===i?'here':'')+'"><small>'+fmt(i+1)+'</small>'+name+icons['arrow-up-right']+'</button>').join('')+'<span class="aux">Scegli una scena e trascina il modello per guardarlo da un altro lato. Premi ▶ per ascoltare il racconto.</span><span class="aux"><a href="audio/CREDITI.txt" target="_blank">Voce italiana sintetica</a> · <a href="classico/" target="_blank">Packet Rush, versione precedente</a></span>')
  $('body').querySelectorAll('button').forEach(b=>b.onclick=()=>{panel.close();go(+b.dataset.scene,false)})
@@ -338,7 +391,23 @@ view.onpointerup=e=>{
  let r=view.getBoundingClientRect()
  const x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2
  if(scene===0){if(Math.abs(x)<.55&&Math.abs(y)<.83)toggle();return}
- if(!photo||scene!==2&&scene!==3)return
+ if(!photo){
+  const a=lessons[scene].action
+  if(!a)return
+  const v=engine.pick(x,y)?.choice
+  if(!Number.isInteger(v))return
+  if(book.id==='sito'&&scene===6&&v===0){
+   const repaired=values[scene]===1
+   $('experiment').children[repaired?1:0].click()
+   $('reaction').textContent=repaired?'Ora il tocco funziona. Il cuore è acceso.':'Il tocco non basta. Tocca la scheda JS per riparare.'
+  }else if(a.options)$('experiment').children[v]?.click()
+  else if($('slider')){
+   $('slider').value=v
+   $('slider').dispatchEvent(new Event('input'))
+  }
+  return
+ }
+ if(scene!==2&&scene!==3)return
  let target=engine.pick(x,y)
  if(target?.bit&&scene===3)$('keys').querySelector('[data-value="'+target.bit+'"]').click()
  else if(scene===2&&Number.isInteger(target?.channel)){

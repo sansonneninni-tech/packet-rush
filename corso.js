@@ -2,7 +2,10 @@ export const books=[
  {id:'foto',name:'Il viaggio di una foto',blurb:'Dal tuo telefono allo schermo di Giulia',count:10},
  {id:'algoritmi',name:'Come ritrovi una foto?',blurb:'Trova il tramonto in tre mosse',count:10},
  {id:'montaggio',name:'Dentro il montaggio',blurb:'Fai tornare fluida l’anteprima del video',count:8},
- {id:'percorsi',name:'La strada più veloce',blurb:'Consegna il video anche se si rompe un cavo',count:10}
+ {id:'percorsi',name:'La strada più veloce',blurb:'Consegna il video anche se si rompe un cavo',count:11},
+ {id:'difesa',name:'Come difenderti',blurb:'Verifica un avviso e proteggi la tua galleria',count:8},
+ {id:'sito',name:'Come funziona un sito',blurb:'Ripara il cuore che non risponde al tocco',count:10},
+ {id:'imparare',name:'Come impara una macchina?',blurb:'Insegna al computer a riconoscere il sole',count:10}
 ]
 const query=new URLSearchParams(location.search)
 export const chapter=books.findIndex((b,i)=>query.get('capitolo')===b.id||+query.get('capitolo')===i+1)
