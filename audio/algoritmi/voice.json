@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Ti ricordi il tramonto che hai mandato a Giulia? Vuole stamparlo. Ti chiede l’originale e ti dà un indizio. L’hai scattato alle diciannove e quaranta.",
+    "duration": 10.918
+  },
+  {
+    "text": "Immagina di guidare un amico al telefono. Leggi l’ora sulla prima foto. Sono le 19:40? Se sì, fermati. Altrimenti passa alla prossima, finché ce ne sono. Hai appena descritto un algoritmo.",
+    "duration": 16.802
+  },
+  {
+    "text": "Ogni volta fai la stessa cosa. Leggi l’ora e la confronti con quella che cerchi. Questa ripetizione si chiama ciclo. Alla foto numero otto, finalmente, le 19:40. Ti fermi.",
+    "duration": 15.004
+  },
+  {
+    "text": "Ora cerca le 20:00. Superi l’ultima foto senza trovarla. E adesso? Puoi fermarti comunque. A ogni giro resta una foto in meno da controllare. Prima o poi finiscono.",
+    "duration": 14.852
+  },
+  {
+    "text": "Torniamo alle 19:40. Le foto sono in ordine di orario. Al centro leggi 19:10. Puoi saltare tutte le precedenti! Riparti dal centro delle quattro rimaste. Poi ancora. Trovata in tre controlli.",
+    "duration": 18.102
+  },
+  {
+    "text": "Spostiamo il tramonto in prima posizione. Al centro leggi ancora 19:10. Se scarti le prime foto, perdi proprio quella che cerchi! Per dimezzare così, le ore devono essere in ordine.",
+    "duration": 14.239
+  },
+  {
+    "text": "Cerchiamo l’ultima foto nell’album ordinato. Con otto foto servono otto controlli in fila, oppure quattro dimezzando. Con sedici, diventano sedici oppure cinque. La complessità descrive come cresce il lavoro.",
+    "duration": 15.62
+  },
+  {
+    "text": "Ritagli il tramonto, poi lo trasformi in bianco e nero. Premi Annulla. Torna il colore, ma il ritaglio resta. È come togliere la foto in cima a una pila.",
+    "duration": 11.8
+  },
+  {
+    "text": "Ora mandi in stampa tre foto. Prima il tramonto, poi la barca, poi le case. La stampante serve chi arriva prima, come in fila al bar. Questa si chiama coda.",
+    "duration": 12.056
+  },
+  {
+    "text": "Hai ritrovato il tramonto in tre controlli grazie all’ordine delle foto. Per annullare sei partito dall’ultima modifica. Per stampare, dalla prima foto in coda. Ora puoi consegnare a Giulia il suo tramonto.",
+    "duration": 14.018
+  }
+]

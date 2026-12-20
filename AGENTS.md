@@ -1,11 +1,19 @@
-# Dentro · Il viaggio di una foto
+# Dentro · Documentari interattivi
 
-La radice ospita il primo capitolo, con dieci scene. Il vecchio gioco rimane in classico/ con i salvataggi originali. GitHub Pages pubblica la radice di main sotto /packet-rush/. Mantenere relativi tutti i percorsi. Per le prove avviare un server HTTP nella cartella del progetto, per esempio con `python3 -m http.server 8834`. Aprendo direttamente il file index.html il browser può bloccare i moduli e i dati della voce.
+La radice ospita quattro capitoli, con 38 scene. Il vecchio gioco rimane in classico/ con i salvataggi originali. GitHub Pages pubblica la radice di main sotto /packet-rush/. Mantenere relativi tutti i percorsi. Per le prove avviare un server HTTP nella cartella del progetto, per esempio con `python3 -m http.server 8834`. Aprendo direttamente il file index.html il browser può bloccare i moduli e i dati della voce.
 
 - Il racconto deve essere comprensibile a chi parte da zero. Mostrare prima l’esempio quotidiano, dare il nome al fenomeno e proporre un gesto con un risultato visibile.
-- film.js coordina audio, scorrimento e prove. Le durate di voice.json devono corrispondere a quelle delle dieci tracce in audio/. In Chrome il server locale può riavviare la voce dopo uno spostamento se non supporta richieste parziali. Conservare il caricamento delle tracce in memoria e aggiornare goalScroll anche durante lo scorrimento manuale, altrimenti tornando in cima può restare visibile la seconda scena.
+- film.js coordina audio, scorrimento e prove. Per la prima storia, voice.json si trova nella radice e i dieci MP3 in audio/. Per ogni nuovo capitolo i dati della voce e gli MP3 partono da audio/<id>/. La durata deve corrispondere alla traccia, il testo a scenes[i].text. In Chrome il server locale può riavviare la voce dopo uno spostamento se non supporta richieste parziali. Conservare il caricamento delle tracce in memoria e aggiornare goalScroll anche durante lo scorrimento manuale, altrimenti tornando in cima può restare visibile la seconda scena.
 - studio.js gestisce i modelli in phone.js, micro.js e network.js. lib/three.js comprende anche RoomEnvironment e RoundedBoxGeometry. Non sostituirlo con la sola libreria di base. Su WebKit mantenere overflow clip su #film per evitare uno spostamento laterale al tocco.
 - Prima della pubblicazione verificare in Chrome e WebKit la sequenza completa, pausa e ripresa, scorrimento fino in cima, selezione dal menu, tre luci e otto interruttori sia sul modello sia dai comandi, nuovo invio del terzo pacchetto e prova finale. Guardare sia 1280 × 720 sia uno schermo stretto. Ripetere sul collegamento pubblico e aprire classico/.
+
+## Come aggiungere un capitolo
+
+- In corso.js il campo id corrisponde al nome del file JS e della copertina WebP in copertine/. Esempio di collegamento diretto `?capitolo=algoritmi&scena=5`. Nell’indirizzo le scene iniziano da 1, nei modelli e nei file audio da 0. I progressi restano nel browser con chiave dentro.v1.<id>. Il menu offre la ripresa della scena e il titolo riapre il racconto dall’inizio.
+- Ogni modulo esporta scenes, challenge e makeChapter. Tenere DOM e oggetti 3D dentro makeChapter per consentire anche la verifica dei testi da Node. La durata del capitolo e il numero di segmenti dipendono dai dati del capitolo, senza presumere che ci siano sempre dieci scene. Le prove finali attuali hanno quattro o cinque passi.
+- Per gli esperimenti action.auto(t) indica il valore durante il racconto. Il gesto dell’utente mette in pausa e passa al modello il valore scelto con t vicino a 1. Verificare anche la selezione da menu e la riduzione del movimento con time uguale a 0.
+- Su un server HTTP locale con coda piccola molte richieste in parallelo possono causare connection reset. Precaricare gli MP3 due alla volta, partendo dalla scena scelta. Nei test di riproduzione contare gli eventi play. Un evento playing può ripetersi a metà traccia se il browser attende altri dati.
+- Controllare numeri delle scene, audio, pulsanti e cursori dei nuovi capitoli, passaggio al successivo, ripresa dopo ricarica e corrispondenza tra voci, modelli e anteprime. Conservare il primo capitolo e classico/.
 
 ## Packet Rush in classico/
 

@@ -9,7 +9,7 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="lib/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="lib/italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="film.css">
+<link rel="stylesheet" href="film.css?v=2">
 </head>
 <body>
 <main id="film" data-scene="0">
@@ -23,6 +23,7 @@
 <button id="home" aria-label="Torna all’inizio"><img src="mark.svg" alt="">DENTRO</button>
 <nav>
 <button id="sound" title="Voce narrante"></button>
+<button id="books">Capitoli</button>
 <button id="index">Scene</button>
 </nav>
 </header>
@@ -46,5 +47,5 @@
 <dialog id="panel" aria-labelledby="heading"><div class="panelHead"><h2 id="heading"></h2><button class="round" id="close" aria-label="Chiudi"></button></div><div id="body"></div></dialog>
 <audio id="voice" preload="auto" playsinline></audio>
 <noscript>Per avviare il documentario, abilita JavaScript nel browser.</noscript>
-<script type="module" src="film.js"></script>
+<script type="module" src="film.js?v=2"></script>
 </body></html>

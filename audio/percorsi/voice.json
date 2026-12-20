@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Hai appena finito di montare la scena del tramonto. Giulia ti aspetta in sala proiezioni. Per mandarle il video hai due strade. Scommettiamo che quella diretta arriva seconda?",
+    "duration": 12.601
+  },
+  {
+    "text": "Colleghiamo i due computer con un cavo. Adesso possono scambiarsi dati. Ecco una rete. Il puntino luminoso rappresenta un pacchetto, un pezzetto del tuo video in viaggio.",
+    "duration": 12.903
+  },
+  {
+    "text": "Aggiungiamo lo studio audio e quello del colore. Possiamo mettere i quattro studi in fila oppure chiudere il giro con un cavo. Il modo in cui sono collegati si chiama topologia.",
+    "duration": 11.824
+  },
+  {
+    "text": "Facciamo una mappa. Ogni punto è uno studio, ogni linea un collegamento. Questa mappa si chiama grafo. Qui la freccia permette di inviare il video solo verso la sala.",
+    "duration": 12.624
+  },
+  {
+    "text": "Facciamo partire il cronometro. Il pacchetto arriva dopo dodici millesimi di secondo. Sono dodici millisecondi. Il tempo che passa dalla partenza all’arrivo si chiama latenza.",
+    "duration": 13.1
+  },
+  {
+    "text": "La strada diretta richiede dodici millisecondi. Passando dallo studio audio ne bastano tre per arrivare lì e quattro per proseguire. Sette in tutto. Il percorso col tempo più basso è il percorso minimo.",
+    "duration": 14.505
+  },
+  {
+    "text": "Torniamo ai quattro studi in fila. Il cavo tra audio e colore si rompe. La rete si divide in due. Il video può raggiungere lo studio audio, ma lì si ferma.",
+    "duration": 12.195
+  },
+  {
+    "text": "Lasciamo il guasto e chiudiamo l’anello. Ora puoi raggiungere la sala dall’altra parte. Avere una strada di riserva per continuare a lavorare si chiama ridondanza.",
+    "duration": 11.441
+  },
+  {
+    "text": "Anche gli altri studi stanno spedendo video. Arrivano sei pacchetti insieme e una linea ne lascia passare tre al secondo. Gli altri aspettano. Questa coda è un effetto della congestione.",
+    "duration": 13.565
+  },
+  {
+    "text": "Come riconosciamo il computer della sala? Ha un indirizzo fatto di numeri, chiamato indirizzo IP. Ogni pacchetto porta quello di destinazione. E finalmente Giulia può vedere il tuo tramonto.",
+    "duration": 13.727
+  }
+]

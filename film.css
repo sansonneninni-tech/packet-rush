@@ -161,3 +161,75 @@ input[type=range]{width:100%;accent-color:var(--peach);cursor:pointer;min-height
 @media(min-width:901px) and (max-height:640px){
  .story{max-height:calc(100% - 132px);overflow:auto}
 }
+/* Navigazione del corso */
+#books:hover{color:var(--peach)}
+#books svg{color:var(--peach)}
+.chapters{display:grid;gap:12px}
+.chapterCard{border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(112deg,#ffffff06,#ffffff02)}
+.chapterCard.current{border-color:#ffbf9073}
+.chapterCard:hover{background:#ffffff0b}
+.chapterCard a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;padding:12px}
+.chapterCard img{width:24%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 5px 8px #0005)}
+.chapterCard small,.chapterCard b,.chapterCard span span{display:block}
+.chapterCard small{color:var(--peach);font-size:12px;letter-spacing:1px}
+.chapterCard b{font-size:20px;letter-spacing:-.03em;margin:4px 0}
+.chapterCard span span{color:#c3c4ce;line-height:1.45;font-size:14px}
+.chapterCard .resumeLink{border-top:1px solid #ffffff18;justify-content:center;color:var(--peach);font-size:14px}
+.onward,.conclude,#trail{display:flex;align-items:center;gap:12px}
+.onward{color:var(--peach);text-decoration:none}
+#trail,.conclude{flex-wrap:wrap}
+#trail:not(:empty){margin-bottom:16px;gap:6px}
+#trail span{font-size:13px;border-radius:8px;color:#ffd2af;background:#ffc19918;padding:6px 9px}
+#testControls button:disabled{display:none}
+#testControls button:hover{border-color:var(--peach)}
+.experiment{width:100%;max-width:500px}
+#experiment{display:flex;flex-wrap:wrap;gap:8px}
+#experiment button{font-weight:650;font-size:14px;padding:0 16px;background:#ffffff09;border:1px solid #ffffff38;border-radius:14px}
+#experiment button:hover{border-color:var(--peach)}
+#experiment button[aria-pressed=true]{color:#241508;background:#ffbc8f;border-color:transparent}
+#experiment .mixrow{width:100%;grid-template-columns:66px 1fr 54px}
+#slider{accent-color:var(--peach);min-width:0}
+#reaction{font-size:15px;color:#ffcaab;margin-top:8px;line-height:1.45}
+body:not([data-chapter="foto"]) #film[data-scene="0"] h1{font-size:clamp(54px,min(6.6vw,10vh),145px)}
+body:not([data-chapter="foto"]) #film[data-scene="0"] #caption{margin-bottom:22px}
+@media(min-width:901px){
+ .story{max-height:calc(100% - max(160px,24vh));overflow:auto}
+ #actions:has(#test){gap:8px 14px}
+ #again{font-size:14px}
+}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ #books{font-size:13px}
+ body:not([data-chapter="foto"]) #film[data-scene="0"] h1{font-size:clamp(38px,6.1vh,60px)}
+ #reaction{font-size:14px}
+ #experiment button{padding:0 11px;font-size:13px}
+ #experiment{gap:6px}
+ #actions:has(#test){gap:6px 10px}
+ .chapterCard a{gap:10px;padding:10px}
+ .chapterCard b{font-size:17px}
+ .chapterCard img{width:23%}
+ .chapterCard span span{font-size:13px}
+ .chapterCard small{font-size:11px}
+ dialog{padding:0 16px 16px}
+}
+@media(max-width:550px){
+ #books svg{display:none}
+ nav{gap:10px}
+ #home{font-size:13px;letter-spacing:1.8px}
+ #home img{width:25px}
+ #index{gap:5px;padding:0 10px}
+ #index svg{width:15px}
+ #sound{width:33px}
+ #film[data-scene="0"] #actions .primary{padding:0 16px}
+}
+@media(max-width:365px){
+ #home{font-size:0;gap:0;letter-spacing:0}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body:not([data-chapter="foto"]) #film[data-scene="0"] h1{font-size:34px}
+}
+@media(min-width:650px){
+ .chapterCard img{width:clamp(54px,10.5vh,100px)}
+ .chapterCard a{padding:9px 14px}
+ .chapterCard .resumeLink{padding:5px}
+ .chapters{gap:9px}
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "text": "Hai girato un tramonto sul mare. Al computer scaldi i colori e premi play. Un attimo prima il video scorreva benissimo. Adesso va a scatti. Dove si è inceppato il lavoro?",
+    "duration": 13.866
+  },
+  {
+    "text": "Guarda la barca. Sembra che ci avviciniamo, ma stai vedendo una serie di immagini ferme. Ciascuna si chiama fotogramma. In questa ripresa, in un solo secondo ne passano venticinque.",
+    "duration": 13.6
+  },
+  {
+    "text": "Hai salvato il video sul disco, qui un SSD. Quando premi play, il computer copia i dati che servono in una memoria veloce, la RAM. Se spegni, la copia sparisce. L’originale resta.",
+    "duration": 14.041
+  },
+  {
+    "text": "Per risparmiare spazio, la camera ha registrato il video in forma compressa. Per rivederlo bisogna ricostruire le immagini. Qui se ne occupa il processore centrale, chiamato anche CPU.",
+    "duration": 13.124
+  },
+  {
+    "text": "Vuoi un tramonto più caldo. Bisogna cambiare il colore di tantissimi punti. Il processore grafico, detto GPU, può fare lo stesso calcolo su molti punti contemporaneamente. Si dice che lavora in parallelo.",
+    "duration": 15.132
+  },
+  {
+    "text": "Per mostrarti l’anteprima servono venticinque immagini al secondo. Qui, con tre effetti, la parte grafica ne prepara solo dieci. Anche se gli altri sono veloci, lei rallenta tutti. È il collo di bottiglia.",
+    "duration": 14.958
+  },
+  {
+    "text": "Proviamo a montare con una copia più piccola del filmato. Si chiama proxy. Con meno punti da elaborare, la grafica ora tiene il passo. L’originale resta al sicuro sul disco.",
+    "duration": 13.403
+  },
+  {
+    "text": "Per esportare il video torniamo agli originali. Il computer applica i tuoi tagli e i colori, poi salva un nuovo file. Può metterci più di un secondo per preparare tutti e venticinque i fotogrammi.",
+    "duration": 12.428
+  }
+]

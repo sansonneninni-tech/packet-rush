@@ -1,4 +1,4 @@
-Il viaggio di una foto
+Dentro · Tutti i capitoli
 
 Voce narrante sintetica in italiano, generata in locale con Piper 1.9.2.
 Voce Paola (it_IT-paola-medium), distribuita da rhasspy/piper-voices.

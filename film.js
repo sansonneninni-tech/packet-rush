@@ -1,13 +1,23 @@
 import {studio} from './studio.js'
 import {icons} from './lib/icons.js'
-import {makePhone} from './phone.js'
-import {makeNetwork} from './network.js'
+import {book,number,following,photo,startScene,folder,url,library,remember} from './corso.js'
 const $=key=>document.getElementById(key),voice=$('voice'),panel=$('panel'),view=$('view')
-const clips=await fetch('voice.json').then(r=>r.json())
-const names=['Il viaggio di una foto','Dentro il tramonto','Tre luci, un colore','Come si scrive un numero','Dentro il telefono','Il primo salto','Nel filo di vetro','Una tappa nel viaggio','Il pezzo mancante','La foto di Giulia']
-const topic=['Documentario interattivo','Lo schermo','I colori','I segnali elettrici','La memoria','Il Wi-Fi','La fibra ottica','Il server','La consegna','L’arrivo']
-const titles=['Il viaggio di<br><em>una foto</em>','Dentro il <em>tramonto</em>','Tre luci, <em>un colore</em>','Come si scrive <em>il cinque?</em>','Dentro il <em>telefono</em>','Il primo <em>salto</em>','Nel filo <em>di vetro</em>','Una tappa <em>nel viaggio</em>','Il pezzo <em>mancante</em>','La foto <em>di Giulia</em>']
-const explanations=[
+const moduleURL='./'+book.id+'.js'
+const [clips,episode]=await Promise.all([
+ fetch(photo?'voice.json':folder+'voice.json').then(r=>r.json()),
+ photo?null:import(moduleURL)
+])
+const count=clips.length,last=count-1
+document.title='Dentro · '+book.name
+document.body.dataset.chapter=book.id
+document.body.style.height=(count*130+100)+'vh'
+$('rail').style.gridTemplateColumns='repeat('+count+',1fr)'
+const lessons=episode?.scenes
+const intro=lessons?.[0].intro??'Cosa succede tra il momento in cui premi “Invia” e quello in cui la foto arriva a destinazione?'
+const names=lessons?.map(s=>s.name)??['Il viaggio di una foto','Dentro il tramonto','Tre luci, un colore','Come si scrive un numero','Dentro il telefono','Il primo salto','Nel filo di vetro','Una tappa nel viaggio','Il pezzo mancante','La foto di Giulia']
+const topic=lessons?.map(s=>s.topic)??['Documentario interattivo','Lo schermo','I colori','I segnali elettrici','La memoria','Il Wi-Fi','La fibra ottica','Il server','La consegna','L’arrivo']
+const titles=lessons?.map(s=>s.title)??['Il viaggio di<br><em>una foto</em>','Dentro il <em>tramonto</em>','Tre luci, <em>un colore</em>','Come si scrive <em>il cinque?</em>','Dentro il <em>telefono</em>','Il primo <em>salto</em>','Nel filo <em>di vetro</em>','Una tappa <em>nel viaggio</em>','Il pezzo <em>mancante</em>','La foto <em>di Giulia</em>']
+const explanations=lessons?.map(s=>s.detail)??[
 'Per seguire una foto usiamo un esempio preciso. Due telefoni sono collegati a Internet e si scambiano un’immagine attraverso un servizio di chat. Il percorso e i tempi reali possono cambiare. Qui rallentiamo il viaggio e ingrandiamo ogni parte.',
 'Immagina un mosaico. Ogni tessera ha un solo colore. Se guardi da lontano vedi una scena intera. Sullo schermo le tessere sono minuscoli punti di luce, chiamati pixel. Quelli che vedi qui sono ingranditi per mostrare il principio.',
 'Un pixel dello schermo può contenere tre parti luminose. Ogni parte ha 256 intensità possibili nel nostro esempio. Zero la spegne, 255 la porta al massimo. Con il rosso e il verde accesi al massimo e il blu spento, l’occhio percepisce il giallo.',
@@ -23,7 +33,7 @@ const fmt=n=>String(n).padStart(2,'0'),clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,
 const button=(id,label,style='ghost')=>'<button id="'+id+'" class="'+style+'">'+label+'</button>'
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let scene=-1,position=0,playing=false,muted=false,engine,loaded=-1,playingFrom=0,base=0
-let data={rgb:[255,135,58],bits:0},values=[.5,.5,.5,.5,.5,.5,.5,.5,.5,.5]
+let data={rgb:[255,135,58],bits:0},values=clips.map((_,i)=>lessons?.[i].action?.initial??.5)
 let custom=false,lastFrame=-1,finish=false,gesture=false,manual=false,drag=null,spin=false,silent=false
 let goalScroll=0,scrollTimer,toastTimer,stops=[]
 const len=()=>document.documentElement.scrollHeight-innerHeight
@@ -34,22 +44,30 @@ function mediaUI(){
  $('sound').innerHTML=(muted?icons['volume-off']:icons['audio-lines'])+'<span>'+(muted?'Voce spenta':'Voce attiva')+'</span>'
  $('sound').setAttribute('aria-label',muted?'Attiva la voce':'Disattiva la voce')
  $('sound').setAttribute('aria-pressed',String(!muted))
+ if(scene===0)$('caption').textContent=playing?clips[0].text:intro
  if($('begin'))$('begin').innerHTML=(playing?icons.pause:icons.play)+(playing?'Pausa':position>.005?'Riprendi il viaggio':'Inizia il viaggio')
 }
-const audioSrc=clips.map((_,i)=>'audio/'+fmt(i)+'.mp3')
-audioSrc.forEach(async(url,i)=>{
- try{
-  const response=await fetch(url)
-  if(response.ok)audioSrc[i]=URL.createObjectURL(await response.blob())
- }catch{}
-})
+const audioSrc=clips.map((_,i)=>folder+fmt(i)+'.mp3')
+// Carica due tracce alla volta, partendo da quella scelta dal lettore.
+const pending=clips.map((_,j)=>(startScene+j)%count)
+async function preload(){
+ while(pending.length){
+  const i=pending.shift()
+  try{
+   const response=await fetch(audioSrc[i])
+   if(response.ok)audioSrc[i]=URL.createObjectURL(await response.blob())
+  }catch{ /* prepare può ancora caricare il file direttamente. */ }
+ }
+}
+preload()
+preload()
 function prepare(i){
  if(loaded===i)return
  voice.pause();voice.src=audioSrc[i];loaded=i;voice.load()
 }
 function run(){
  if(finish){go(0,false);finish=false}
- if(custom){custom=false;manual=false;if(scene===8){values[8]=.5;$('send').disabled=false;updateValue()}}
+ if(custom){custom=false;manual=false;if(photo&&scene===8){values[8]=.5;$('send').disabled=false;updateValue()}}
  prepare(scene)
  if(manual){base=position-scene}else base=0
  base=Math.min(.99,base)
@@ -69,13 +87,13 @@ function pause(){
 }
 function toggle(){if(playing)pause();else run()}
 function go(i,play=playing){
- if(i<0||i>9)return
+ if(i<0||i>last)return
  clearTimeout(scrollTimer);voice.pause();playing=false;gesture=false;finish=false;manual=false
  position=i;syncScroll();renderScene(i);mediaUI()
  if(play)run()
 }
 function syncScroll(){
- goalScroll=Math.round(position*len()/10)
+ goalScroll=Math.round(position*len()/count)
  if(Math.abs(scrollY-goalScroll)>.8)scrollTo(0,goalScroll)
 }
 function scrub(){
@@ -83,7 +101,7 @@ function scrub(){
  goalScroll=scrollY
  if(!gesture)voice.pause()
  gesture=true;manual=true;custom=false;finish=false
- position=clamp(scrollY/len()*10,0,9.9999)
+ position=clamp(scrollY/len()*count,0,count-.0001)
  const i=Math.floor(position)
  if(i!==scene)renderScene(i)
  updateBar()
@@ -98,6 +116,7 @@ function updateBar(){
  })
 }
 function updateValue(){
+ if(!photo)return
  const output=$('result')
  if(scene===3&&output){
   const sum=Array.from({length:8},(_,n)=>128>>n).filter(x=>x&data.bits)
@@ -123,20 +142,63 @@ function slider(label,key,value,max=100,color){
  }
  $('mixer').append(wrap)
 }
+function nextChapter(){
+ return '<a href="'+url(following)+'" class="ghost onward" title="'+following.name+'">Capitolo '+fmt(number+1)+icons['arrow-right']+'</a>'
+}
+function showChapters(){
+ show('Capitoli','<div class="chapters">'+library()+'</div>')
+}
+function setValue(a,v){
+ values[scene]=v
+ if(a.options){
+  Array.from($('experiment').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===v)))
+ }else{
+  $('slider').value=v
+  $('level').textContent=v+(a.unit||'')
+ }
+ $('reaction').textContent=a.feedback(v)
+}
+function installActivity(a){
+ if(!a){
+  $('actions').innerHTML=button('turn',icons['move-3d']+'Ruota il modello')
+  $('turn').onclick=()=>{pause();spin=!spin;$('resetView').hidden=false;$('turn').textContent=spin?'Ferma la rotazione':'Ruota il modello'}
+  return
+ }
+ const choose=v=>{
+  pause();custom=true;manual=false
+  setValue(a,v)
+ }
+ $('actions').innerHTML='<div class="experiment"><div id="experiment"></div><div id="reaction" role="status"></div></div>'
+ if(a.options){
+  a.options.forEach((name,j)=>{
+   const el=document.createElement('button')
+   el.textContent=name;el.onclick=()=>choose(j)
+   $('experiment').append(el)
+  })
+ }else{
+  $('experiment').innerHTML='<label class="mixrow"><span>'+a.label+'</span><input id="slider" type="range" min="'+a.min+'" max="'+a.max+'"><output id="level"></output></label>'
+  $('slider').oninput=e=>choose(+e.target.value)
+ }
+ setValue(a,a.initial)
+}
+
 function renderScene(i){
  const changed=scene!==i
  view.setAttribute('aria-label',names[i]+'. Trascina il modello per ruotarlo.')
- scene=i;custom=false;spin=false;manual=gesture;values[8]=.5;data.bits=0;data.rgb=[255,135,58]
+ scene=i;custom=false;spin=false;manual=gesture;if(photo)values[8]=.5
+ else values[i]=lessons[i].action?.initial??.5
+ remember(i)
+ data.bits=0;data.rgb=[255,135,58]
  $('resetView').hidden=true
  $('film').dataset.scene=i
  $('film').style.setProperty('--glow',(i>=4&&i<9)?'70,146,209':'242,128,63')
- $('section').textContent=i===0?'Capitolo 01   /   '+topic[0]:'Scena '+fmt(i+1)+'   /   '+topic[i]
+ $('section').textContent=i===0?'Capitolo '+fmt(number)+'   /   '+topic[0]:'Scena '+fmt(i+1)+'   /   '+topic[i]
  $('title').innerHTML=titles[i]
- $('caption').textContent=i===0?'Cosa succede tra il momento in cui premi “Invia” e quello in cui la foto arriva a destinazione?':clips[i].text
- $('seq').innerHTML=fmt(i+1)+' <small>/ 10</small>'
+ $('caption').textContent=i===0?intro:clips[i].text
+ $('seq').innerHTML=fmt(i+1)+' <small>/ '+fmt(count)+'</small>'
  $('back').disabled=i===0
- $('next').innerHTML=i===9?icons['rotate-ccw']:icons['arrow-right']
- $('next').setAttribute('aria-label',i===9?'Ricomincia':'Scena successiva')
+ $('next').innerHTML=i===last?icons['rotate-ccw']:icons['arrow-right']
+ $('next').setAttribute('aria-label',i===last?'Ricomincia':'Scena successiva')
  stops.forEach((el,j)=>el.setAttribute('aria-current',String(i===j)))
  $('tip').innerHTML='';$('actions').innerHTML='';$('hint').textContent=''
  if(i===0){
@@ -146,12 +208,13 @@ function renderScene(i){
  }else{
   $('tip').innerHTML=button('learn',icons['book-open']+'Spiegami meglio','read')
   $('learn').onclick=()=>show(names[i],'<p>'+explanations[i]+'</p>'+button('resume','Torna alla scena','ghost'))
-  if([1,2,5,6].includes(i)){
+  if(!photo&&i!==last)installActivity(lessons[i].action)
+  if(photo&&[1,2,5,6].includes(i)){
     $('actions').innerHTML='<div class="control" id="mixer"></div>'
     if(i===2)['Rosso','Verde','Blu'].forEach((label,j)=>slider(label,j,data.rgb[j],255,['#ff7865','#81df9d','#80b9ff'][j]))
     else slider(({1:'Zoom',5:'Distanza',6:'Apertura'})[i],i,Math.round(values[i]*100))
   }
-  if(i===3){
+  if(photo&&i===3){
     $('actions').innerHTML='<div class="control"><div id="keys"></div><div id="result"></div></div>'
     for(let n=128;n>=1;n>>=1){
       let bit=n,b=document.createElement('button')
@@ -160,20 +223,22 @@ function renderScene(i){
       $('keys').append(b)
     }
   }
-  if(i===4||i===7){
+  if(photo&&(i===4||i===7)){
     $('actions').innerHTML=button('turn',icons['move-3d']+'Ruota il modello')
     $('turn').onclick=()=>{pause();if(i===4){manual=false}spin=!spin;$('resetView').hidden=false;$('turn').textContent=spin?'Ferma la rotazione':'Ruota il modello'}
   }
-  if(i===8){
+  if(photo&&i===8){
     $('actions').innerHTML=button('send','Rispedisci il 3 '+icons['refresh-cw'],'primary')+'<span id="result"></span>'
     $('send').onclick=()=>{experiment();values[8]=1;updateValue();$('send').disabled=true}
   }
-  if(i===9){
-   $('actions').innerHTML=button('test','Ricostruisci il viaggio','primary')+button('again','Ricomincia')
+  if(i===last){
+   $('actions').innerHTML=button('test',photo?'Ricostruisci il viaggio':'Prova tu','primary')+
+     (following?nextChapter():button('allBooks','Tutti i capitoli'))+button('again','Ricomincia','plain')
    $('again').onclick=()=>go(0,true);$('test').onclick=challenge
+   if($('allBooks'))$('allBooks').onclick=showChapters
   }
  }
- const instruction=['','Sposta la barra per ingrandire il sole.','Tocca una luce per spegnerla o riaccenderla.','Prova tu. Accendi il 4 e l’1 per ottenere 5.','Trascina per vedere gli strati da vicino.','Allontana il telefono e guarda come si indebolisce il segnale.','Sposta la barra per aprire il rivestimento.','Trascina per guardare dietro le macchine.','',''][i]
+ const instruction=lessons?.[i].action?.hint??(photo?['','Sposta la barra per ingrandire il sole.','Tocca una luce per spegnerla o riaccenderla.','Prova tu. Accendi il 4 e l’1 per ottenere 5.','Trascina per vedere gli strati da vicino.','Allontana il telefono e guarda come si indebolisce il segnale.','Sposta la barra per aprire il rivestimento.','Trascina per guardare dietro le macchine.','',''][i]:'')
  if(instruction)$('tip').insertAdjacentHTML('beforeend','<span class="instruction">'+instruction+'</span>')
  if(changed&&!motion.matches){
   const anim={duration:440,easing:'ease-out'}
@@ -188,21 +253,27 @@ function show(title,html){
  if($('resume'))$('resume').onclick=()=>panel.close()
 }
 function index(){
- show('Le dieci scene',names.map((name,i)=>'<button data-scene="'+i+'" class="routeStep '+(scene===i?'here':'')+'"><small>'+fmt(i+1)+'</small>'+name+icons['arrow-up-right']+'</button>').join('')+'<span class="aux">Scegli una scena e trascina il modello per guardarlo da un altro lato. Premi ▶ per ascoltare il racconto.</span><span class="aux"><a href="audio/CREDITI.txt" target="_blank">Voce italiana sintetica</a> · <a href="classico/" target="_blank">Packet Rush, versione precedente</a></span>')
+ show('Le scene del capitolo '+fmt(number),names.map((name,i)=>'<button data-scene="'+i+'" class="routeStep '+(scene===i?'here':'')+'"><small>'+fmt(i+1)+'</small>'+name+icons['arrow-up-right']+'</button>').join('')+'<span class="aux">Scegli una scena e trascina il modello per guardarlo da un altro lato. Premi ▶ per ascoltare il racconto.</span><span class="aux"><a href="audio/CREDITI.txt" target="_blank">Voce italiana sintetica</a> · <a href="classico/" target="_blank">Packet Rush, versione precedente</a></span>')
  $('body').querySelectorAll('button').forEach(b=>b.onclick=()=>{panel.close();go(+b.dataset.scene,false)})
 }
 function challenge(){
- let order=[['Telefono','Dividi la foto in pacchetti.'],['Router','Ricevi i dati via radio e inoltrali.'],['Fibra','Porta i segnali luminosi verso il servizio di chat.'],['Server','Inoltra i dati a Giulia.'],['Giulia','Ricomponi le parti e accendi i pixel.']]
- show('Porta la foto a Giulia','<p>Ripercorri la strada del nostro esempio. Tocca in ordine le cinque tappe, partendo dal tuo telefono.</p><div id="testControls"></div><p id="out" class="answer" aria-live="polite"></p>')
+ let order=episode?.challenge.steps??[['Telefono','Dividi la foto in pacchetti.'],['Router','Ricevi i dati via radio e inoltrali.'],['Fibra','Porta i segnali luminosi verso il servizio di chat.'],['Server','Inoltra i dati a Giulia.'],['Giulia','Ricomponi le parti e accendi i pixel.']]
+ const title=episode?.challenge.title??'Porta la foto a Giulia'
+ const prompt=episode?.challenge.prompt??'Ripercorri la strada del nostro esempio. Tocca in ordine le cinque tappe, partendo dal tuo telefono.'
+ show(title,'<p>'+prompt+'</p><div id="trail"></div><div id="testControls"></div><p id="out" class="answer" aria-live="polite"></p>')
  let next=0
- for(let j of [3,0,2,4,1]){
+ for(let j of [3,0,2,4,1].filter(j=>j<order.length)){
   const el=document.createElement('button');el.className='stepOption';el.textContent=order[j][0]
   el.onclick=()=>{
-   if(j!==next){$('out').textContent='Prima manca un passaggio. '+order[next][1];return}
+   if(j!==next){$('out').textContent='Prova prima con «'+order[next][0]+'». '+order[next][1];return}
    el.disabled=true;el.textContent=(j+1)+' · '+order[j][0];$('out').textContent=order[j][1];next++
-   if(next===5){
-    $('out').textContent='Consegnata! Hai seguito tutti i passaggi. Sul telefono di Giulia si accendono i colori della tua foto.'
-    $('body').insertAdjacentHTML('beforeend',button('againTest','Rivedi dall’inizio','primary'))
+   const tag=document.createElement('span')
+   tag.textContent=el.textContent;$('trail').append(tag)
+   if(next===order.length){
+    remember(last,true)
+    if(photo)$('out').textContent='Consegnata! Hai seguito tutti i passaggi. Sul telefono di Giulia si accendono i colori della tua foto.'
+    $('body').insertAdjacentHTML('beforeend','<div class="conclude">'+(following?nextChapter():button('allBooks','Tutti i capitoli'))+button('againTest','Rivedi dall’inizio','plain')+'</div>')
+    if($('allBooks'))$('allBooks').onclick=()=>{panel.close();showChapters()}
     $('againTest').onclick=()=>{panel.close();go(0,true)}
    }
   }
@@ -215,7 +286,7 @@ function tick(now){
  if(playing&&!gesture&&(silent||voice.readyState>=1)){
   let f=silent?base+(now-playingFrom)/1000/clips[scene].duration:voice.currentTime/clips[scene].duration
   if(voice.ended||f>=1){
-   if(scene===9){pause();finish=true;position=9.9999;syncScroll()}
+   if(scene===last){pause();finish=true;position=count-.0001;syncScroll()}
    else go(scene+1,true)
   }else if(Number.isFinite(f)){position=scene+clamp(f);syncScroll()}
   updateBar()
@@ -223,16 +294,20 @@ function tick(now){
  if(!engine||now-lastFrame<1000/(playing||gesture||drag||spin?55:30))return
  lastFrame=now
  let t=position-scene
- if(!manual&&!playing&&scene)t=scene===8?.98:scene===1?.93:scene===3?.5:.82
- if(scene===2&&!custom&&manual){
+ if(!manual&&!playing&&scene)t=(!photo||scene===8) ? .98 : scene===1 ? .93 : scene===3 ? .5 : .82
+ if(!photo){
+  const a=lessons[scene].action
+  const val=a?.auto&&!custom&&manual?a.auto(clamp(t)):a?.initial
+  if(!custom&&a&&val!==values[scene])setValue(a,val)
+ }else if(scene===2&&!custom&&manual){
    const lights=[255,135,58].map((level,i)=>Math.round(level*clamp((t-.05-.12*i)*9)))
    if(lights.some((level,i)=>level!==data.rgb[i])){
     data.rgb=lights
     $('mixer').querySelectorAll('input').forEach((el,j)=>{el.value=lights[j];el.nextElementSibling.textContent=lights[j]})
    }
  }
- if(scene===3&&!custom){let b=t<.84?0:t<.915?4:5;if(data.bits!==b){data.bits=b;updateValue()}}
- if(scene===8&&!custom){
+ if(photo&&scene===3&&!custom){let b=t<.84?0:t<.915?4:5;if(data.bits!==b){data.bits=b;updateValue()}}
+ if(photo&&scene===8&&!custom){
   let v=t>=.73&&(playing||manual)?1:.5
   if(values[8]!==v){values[8]=v;updateValue();$('send').disabled=v===1}
  }
@@ -240,12 +315,12 @@ function tick(now){
  engine.draw(scene,clamp(t),values[scene],motion.matches?0:now*.001,data)
 }
 $('home').onclick=()=>go(0,false);$('index').onclick=index
-$('play').onclick=toggle;$('back').onclick=()=>go(scene-1);$('next').onclick=()=>go((scene+1)%10)
+$('play').onclick=toggle;$('back').onclick=()=>go(scene-1);$('next').onclick=()=>go((scene+1)%count)
 $('sound').onclick=()=>{muted=!muted;voice.muted=muted;mediaUI()}
 $('close').onclick=()=>panel.close()
 $('back').innerHTML=icons['arrow-left'];$('close').innerHTML=icons.x;$('index').innerHTML=icons.layers+'Scene'
 $('resetView').innerHTML=icons['rotate-ccw'];$('resetView').onclick=()=>{engine?.reset();spin=false;$('resetView').hidden=true;if($('turn'))$('turn').innerHTML=icons['move-3d']+'Ruota il modello'}
-for(let i=0;i<10;i++){
+for(let i=0;i<count;i++){
  const b=document.createElement('button');b.title=fmt(i+1)+' · '+names[i];b.className='stop';b.innerHTML='<i></i>';b.setAttribute('aria-label',b.title);b.onclick=()=>go(i);$('rail').append(b);stops.push(b)
 }
 let moved=false
@@ -263,7 +338,7 @@ view.onpointerup=e=>{
  let r=view.getBoundingClientRect()
  const x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2
  if(scene===0){if(Math.abs(x)<.55&&Math.abs(y)<.83)toggle();return}
- if(scene!==2&&scene!==3)return
+ if(!photo||scene!==2&&scene!==3)return
  let target=engine.pick(x,y)
  if(target?.bit&&scene===3)$('keys').querySelector('[data-value="'+target.bit+'"]').click()
  else if(scene===2&&Number.isInteger(target?.channel)){
@@ -273,7 +348,7 @@ view.onpointerup=e=>{
 }
 document.addEventListener('keydown',e=>{
  if(panel.open||e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return
- if(e.key==='ArrowRight')go(Math.min(9,scene+1))
+ if(e.key==='ArrowRight')go(Math.min(last,scene+1))
  else if(e.key==='ArrowLeft')go(Math.max(0,scene-1))
  else if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();toggle()}
 })
@@ -281,9 +356,14 @@ history.scrollRestoration='manual'
 window.addEventListener('scroll',scrub,{passive:true})
 window.addEventListener('resize',syncScroll)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-go(0,false);requestAnimationFrame(tick)
+$('books').innerHTML=icons['book-open']+'Capitoli'
+$('books').onclick=showChapters
+go(startScene,false);requestAnimationFrame(tick)
 try{
  engine=await studio(view)
- engine.attach(makePhone,[0,1,4,9]);engine.attach(makeNetwork,[5,6,7,8])
- const {makeMicro}=await import('./micro.js');engine.attach(makeMicro,[2,3])
+ if(photo){
+  const [{makePhone},{makeNetwork},{makeMicro}]=await Promise.all([import('./phone.js'),import('./network.js'),import('./micro.js')])
+  engine.attach(makePhone,[0,1,4,9]);engine.attach(makeNetwork,[5,6,7,8]);engine.attach(makeMicro,[2,3])
+ }else engine.attach(episode.makeChapter,clips.map((_,i)=>i))
+ $('film').dataset.ready='true'
 }catch(e){console.error(e);toast('La scena 3D non si è caricata. Prova a riaprire la pagina.')}
